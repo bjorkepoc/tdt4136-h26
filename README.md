@@ -4,6 +4,8 @@ En lokal nettside med alt du trenger for å lese og øve til eksamen i TDT4136 (
 
 - **21 forklaringsvideoer** på norsk, med undertekster og notater. Det er én video per pensumtema, fra agenter og søk til logikk, planlegging, NLP og etikk.
 - **Øv selv:** rundt 170 oppgaver, mange av dem ordrett fra tidligere eksamener med figurer. Korte svar som rekkefølger, stier og verdier sjekkes med en gang.
+- **Forelesningene** (L1, L2, L3 …) øverst i menyen: undervisningen til venstre på engelsk, med bare det eksamen spør om, og alle eksamensoppgavene til forelesningen til høyre.
+- **Nullstill** på hver oppgave tømmer svarene dine i den og skjuler den gamle tilbakemeldingen, så du kan ta oppgaven på nytt.
 - **Øvingene** (Assignment 1–4 og oppgaveforelesningene) med løsninger.
 - **Prøveeksamener i 2025-formatet**, vist som på eksamen: forside, én oppgave om gangen, nedtelling og «Lever». Etter levering får du sjekk og fasit, eller underveis hvis du slår på «Fasit underveis». Blar du opp for å lese oppgaven, blir svarfeltet du skriver i liggende nederst på skjermen.
 - **Tidligere eksamener** fra 2015 til 2025 ordrett med figurer (alle unntatt 2019 og ordinær 2020), i samme eksamensvisning. Algoritmene og leksikonet kan åpnes underveis, over oppgaven eller festet til høyre.
@@ -52,6 +54,7 @@ Har du bare en vanlig chat uten tilgang til filene, trykker du «Kopier svarene�
 | Hva | Hvor |
 |---|---|
 | Oppgaver per tema | `arbeid/nettside-oppgaver/eNN.json` |
+| Forelesningene (undervisning og oppgaveliste) | `arbeid/nettside-forelesninger/lN.md` |
 | Øvinger | `arbeid/nettside-ovinger/*.json` |
 | Prøveeksamener (format og regler i `LES-MEG.md`) | `arbeid/nettside-prover/*.json` |
 | Tidligere eksamener (format i `LES-MEG.md`) | `arbeid/nettside-eksamener/*.json` |

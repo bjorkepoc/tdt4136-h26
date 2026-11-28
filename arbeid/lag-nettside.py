@@ -6,6 +6,7 @@
 
 Kjør på nytt etter endringer i notatene, SEEPLAN.md eller FEILLOGG.md:  uv run arbeid/lag-nettside.py
 Siden åpnes rett fra disken. Videoene hentes fra videoer/eNN-*/out/, så den må ligge i arbeid/."""
+import copy
 import html
 import json
 import os
@@ -138,6 +139,45 @@ for f, grp, art in filer:
     ovinger.append({"id": o["id"], "ep": o["ep"], "title": html.escape(o["tittel"]), "kilde": o.get("kilde", ""),
                     "note": md(o.get("om", "")), "intro": md(o.get("intro", "")), "tasks": klargjor(o["tasks"], o["id"] in PAPIR or art == "eksamen"), "vedlegg": md(o.get("vedlegg", "")),
                     "fasit": md(o.get("fasit", "")), "grp": grp, "art": art})
+
+# Forelesningene (nettside-forelesninger/lN.md): undervisningen til venstre, og til høyre alle eksamensoppgavene som hører til.
+# Lista står i <!-- oppgaver: … -->: episodeoppgaver (e01/8) og eksamensoppgaver (ek2015/6), eventuelt bare noen deloppgaver
+# (ek2016/2:a),b) velger feltene og sant/usant-påstandene som begynner slik). Svarene lagres under forelesningen (l1, l2 …),
+# så eksamenene står tomme til fullprøvene. Nye oppgaver legges sist i lista, som ellers.
+kilde = {e["id"]: e for e in eps + ovinger}
+forel = []
+for p in sorted((A / "nettside-forelesninger").glob("l*.md"), key=lambda p: int(p.stem[1:])):
+    t = p.read_text()
+    ep, title = re.match(r"# (L\d+) – (.+)", t).groups()
+    tasks = []
+    for ref in re.search(r"<!-- oppgaver: (.*?) -->", t)[1].split():
+        ref, _, fra = ref.partition("@")
+        r, _, deler = ref.partition(":")
+        i, j = r.split("/")
+        x = copy.deepcopy(kilde[i]["tasks"][int(j)])
+        if fra:  # «@2.2_A»: teksten starter ved avsnittet med denne teksten (resten av oppgaven hører til en annen forelesning)
+            d = x["d"]
+            x["d"] = d[d.rfind("<p", 0, d.index(fra.replace("_", " "))):]
+            x.pop("fig", None), x.pop("tegn", None)
+        if kilde[i]["id"].startswith("ek"):
+            x["t"] = f"Eksamen {kilde[i]['ep']}, " + x["t"][0].lower() + x["t"][1:]
+        if deler:
+            d = tuple(x.replace("_", " ") for x in deler.split(","))  # _ står for mellomrom
+            x["f"] = [f for f in x["f"] if f[0].startswith(d)]
+            n = [k for k, s in enumerate(x.get("tf", [])) if s.startswith(d)]
+            if x.get("tf"):
+                x["tf"] = [x["tf"][k] for k in n]
+            if k := x.get("sjekk"):  # Sjekk bare for deloppgavene som er med
+                k["tf"] = [k["tf"][m] for m in n] if k.get("tf") else []
+                k["f"] = {l: v for l, v in k.get("f", {}).items() if l in {f[0] for f in x["f"]}}
+                if not (k["tf"] or k["f"] or k.get("grid")):
+                    del x["sjekk"]
+        tasks.append(x)
+    body = re.sub(r"\A# .*\n|^> Pensum: .*\n|<!-- oppgaver: .*? -->\n?", "", drop(t, "Oppgavene"), flags=re.M)
+    pensum = re.search(r"^> Pensum: (.+)$", t, re.M)
+    forel.append({"id": p.stem, "ep": ep, "title": html.escape(title), "pensum": html.escape(pensum[1]) if pensum else "", "kilde": "", "note": md(body),
+                  "intro": md(section(t, "Oppgavene")), "tasks": tasks, "vedlegg": "", "fasit": "", "grp": "Forelesninger", "art": "forelesning"})
+ovinger[:0] = forel
 
 valgfri = lambda p: md(p.read_text()) if p.exists() else ""  # seeplan og feillogg er personlige og finnes ikke i den offentlige kopien
 intro, _, rest = (A / "LEKSIKON.md").read_text().partition("\n## ")

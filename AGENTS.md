@@ -45,4 +45,5 @@ Studieside for eksamen i TDT4136 ved NTNU. Les [README.md](README.md) for hva so
 
 - Bygg siden på nytt etter endringer i notater, oppgavefiler eller malen: `uv run arbeid/lag-nettside.py`.
 - Algoritmene og tegneverktøyet i `arbeid/nettside-algo/` følger `KONTRAKT.md` der. Pseudokoden står i `arbeid/PSEUDOKODE.md`: `### NAVN`, `<!-- algo: id -->`, kildelinje og én `text`-blokk per algoritme. Prøveeksamenene følger `arbeid/nettside-prover/LES-MEG.md`.
+- Forelesningene står i `arbeid/nettside-forelesninger/lN.md`: `# LN – Tittel`, `> Pensum: …`, `<!-- oppgaver: e02/5 ek2015/6 ek2016/2:a),b) -->` (oppgave `j` i episode `eNN` eller eksamen `ekÅÅÅÅ`; `:a),b)` velger deloppgaver etter starten av feltnavnet, med `_` for mellomrom, og `@2.2_A` lar teksten starte ved avsnittet med «2.2 A»), undervisningsteksten og `## Oppgavene`. Svarene lagres under `lN`; en linje med `"eid": "lN"` rettes mot oppgaven lista peker på. Nye oppgaver legges til slutt i lista.
 - Tidligere eksamener står ordrett med alle figurer. Figurene ligger i `arbeid/nettside-figurer/`.
