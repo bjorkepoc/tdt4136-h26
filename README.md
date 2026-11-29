@@ -58,6 +58,7 @@ Har du bare en vanlig chat uten tilgang til filene, trykker du «Kopier svarene�
 | Øvinger | `arbeid/nettside-ovinger/*.json` |
 | Prøveeksamener (format og regler i `LES-MEG.md`) | `arbeid/nettside-prover/*.json` |
 | Tidligere eksamener (format i `LES-MEG.md`) | `arbeid/nettside-eksamener/*.json` |
+| «Vis originalen»: hver eksamensoppgave klippet ut av eksamensfila | `arbeid/nettside-originaler/` |
 | Notater til videoene | `arbeid/videoer/notater/*.md` |
 | Leksikonet | `arbeid/LEKSIKON.md` |
 | Pseudokoden | `arbeid/PSEUDOKODE.md` |

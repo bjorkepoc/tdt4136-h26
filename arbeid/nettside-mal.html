@@ -60,7 +60,7 @@ details.fasit summary{cursor:pointer;font-weight:600}
 .egen{display:inline-block;margin-left:6px;padding:1px 10px;border-radius:999px;background:var(--accent);color:var(--bg);font-size:13px;font-weight:600;vertical-align:2px;white-space:nowrap}
 .vb{border-color:var(--accent);color:var(--accent);font-weight:600}
 .tfasit blockquote p{white-space:pre-line} /* «Løsningsforslaget ordrett»: én linje i kilden = én linje på siden */
-.tfasit{margin-top:10px;border-top:1px dashed var(--border);padding-top:8px}.tfasit summary{cursor:pointer;font-weight:600;color:var(--accent)}
+.tfasit{margin-top:10px;border-top:1px dashed var(--border);padding-top:8px}.orig{margin-top:10px}.orig summary{cursor:pointer;font-weight:600;color:var(--accent)}.orig img{display:block;max-width:100%;margin-top:8px;border:1px solid var(--border);border-radius:6px;background:#fff}.tfasit summary{cursor:pointer;font-weight:600;color:var(--accent)}
 .eks-top,.eks-nav{position:sticky;z-index:3;display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;padding:8px 12px;background:var(--surface);border:1px solid var(--border);border-radius:10px}
 .eks-top{top:0;margin-bottom:12px}.eks-top b{flex:1}.eks-nav{bottom:0;margin-top:12px;gap:4px}
 #nullE{color:var(--bad)}#tid{font-weight:600;font-variant-numeric:tabular-nums}#tid.ute{color:var(--bad)}
@@ -296,7 +296,7 @@ const T=document.createElement("template");T.innerHTML=d;const B=[...T.content.q
 let sek="";const K=B.map(b=>{const m=merke(b.textContent);if(/^[\d.]+$/.test(m))sek=m;
 return m?/^[a-z]/.test(m)&&sek?[m,sek+m]:[m]:[b.tagName==="LI"&&b.parentNode.tagName==="OL"?String((+b.parentNode.getAttribute("start")||1)+[...b.parentNode.children].indexOf(b)):""]});
 const ved=new Map(),slutt=[];let c=-1,fk="",forst=null,tn=-1;
-f.forEach(([l],n)=>{const k=merke(l),i=k&&k!==fk?K.findIndex((x,i)=>i>c&&x.includes(k)):-1;fk=k;if(i>=0){c=i;forst??=B[i]}const b=B[i>=0?i:c];b?(ved.get(b)||ved.set(b,[]).get(b)).push(n):slutt.push(n);if(tn<0&&b&&/\b(draw|sketch|tegn\w*)\b[^.]*\b(graph|tree|graf|tre)/i.test(b.textContent))tn=n});
+f.forEach(([l],n)=>{const k=merke(l),i=k&&k!==fk?K.findIndex((x,i)=>i>c&&x.includes(k)):-1;fk=k;if(i>=0){c=i;forst??=B[i]}const b=B[i>=0?i:c];b?(ved.get(b)||ved.set(b,[]).get(b)).push(n):slutt.push(n);if(tn<0&&b&&/\b(draw|sketch|visuali[sz]e|lag|tegn\w*)\b[^.]*\b(graph|tree|graf|tre)/i.test(b.textContent))tn=n});
 ved.forEach((ns,b)=>{const x=document.createComment("f"+ns.join(","));b.tagName==="LI"?b.append(x):b.after(x)});
 const fm=document.createComment("fig");if(/\b(above|ovenfor)\b/i.test(T.content.textContent))T.content.prepend(fm);else if(forst)(forst.tagName==="LI"?forst.parentNode:forst).before(fm);
 return[T.innerHTML,slutt,tn]}
@@ -304,7 +304,7 @@ const bilder=p=>(p||"").split("\n").filter(Boolean).map(f=>`<span class="pbilde"
 function task(e,t,j){
 const a=svar(e)[j]||{},tg=(k,v,lab)=>`<button type="button" class="tg" data-j="${j}" data-k="${esc(k)}" data-v="${v}" aria-pressed="${a[k]===v}">${lab||v}</button>`;
 const fe=([l,ty,ph],n,r="")=>{const v=esc(a[l]||""),p=esc(ph||""),id=`f${j}_${r}${n}`;return `<div class="felt"><div class="felt-i"><div class="labrow"><span><label class="lab" for="${id}" style="display:inline">${esc(l)}</label>${r?"":`<span class="sjr" data-n="${n}"></span>`}</span>${SR?`<button type="button" class="mic" data-for="${id}">Diktér</button>`:""}</div>`+(ty==="area"?`<textarea class="in" id="${id}" data-j="${j}" data-k="${esc(l)}" placeholder="${p}">\n${v}</textarea>`:`<textarea class="in en" rows="1" id="${id}" data-j="${j}" data-k="${esc(l)}" placeholder="${p}">\n${v}</textarea>`)+"</div></div>"},fh=(t.f||[]).map((x,n)=>fe(x,n)),[d,slutt,tn]=flett_felt(t),vbh=window.ALGO&&ALGO.verksted?`<button type="button" class="vb" data-j="${j}" data-l="${vbl(t)}" title="Tegn en graf eller et spilltre, kjør en algoritme steg for steg og sjekk svaret ditt">${vbl(t)}</button>`:"";
-// Ber et delspørsmål deg tegne («Draw …», «tegn …»), ligger tegneverktøyet rett under svarfeltet til det delspørsmålet.
+// Ber et delspørsmål deg tegne («Draw …», «Visualize … graph», «tegn …», «lag … graf»), ligger tegneverktøyet rett under svarfeltet til det delspørsmålet.
 if(tn>=0&&vbh)fh[tn]+=`<div class="row">${vbh}</div><div class="vk"></div>`;
 const fig=(t.fig||"")+(t.g?graf(typeof t.g==="string"?GR[t.g]:t.g):"")+(t.tre&&window.ALGO&&ALGO.figur?ALGO.figur("tre",t.tre):""),df=d.includes("<!--fig-->")?d.replace("<!--fig-->",()=>fig):d+fig;
 // Står tabellen (H1 … H4 × admissible/consistent) i oppgaveteksten, kommer ja/nei-knappene i de tomme cellene. Ellers kommer de under teksten.
@@ -317,7 +317,7 @@ h+=slutt.map(n=>fh[n]).join("");
 if(t.rest)h+=`<details class="tfasit"><summary>Deloppgaver fra ${t.rest.ep} ${t.rest.tittel} (annet tema)</summary>${t.rest.f.map((x,n)=>fe(x,n,"r")).join("")}${t.rest.fasit?`<details class="tfasit"><summary>Vis fasit for disse</summary>${t.rest.fasit}</details>`:""}</details>`;
 // Papirsvar (logikkoppgavene, som på eksamen): bildene lagres i arbeid/svar/bilder/ og følger svaret som «Papir» til retting.
 if(t.papir&&API)h+=`<div class="papir"><button type="button" class="pb">Svar på papir: last opp bilde</button><input type="file" accept="image/*" multiple hidden data-j="${j}"><span class="mut pst"></span><div class="pbilder">${bilder(a.Papir)}</div></div>`;
-h+=`<div class="row">${t.sjekk?`<button type="button" class="sj" data-j="${j}">Sjekk</button>`:""}${tn>=0?"":vbh}${API?`<button type="button" class="rb" data-j="${j}">Rett denne</button><button type="button" class="spor" data-j="${j}" title="Send et spørsmål om denne oppgaven">Spør</button>`:""}<button type="button" class="nul" data-j="${j}" title="Tøm svarene i denne oppgaven og skjul tilbakemeldingen">Nullstill</button><span class="mut rs"></span></div><div class="sjm" role="status"></div>${tn>=0&&vbh?"":'<div class="vk"></div>'}`+(t.fasit?`<details class="tfasit"><summary>Vis fasit</summary>${t.fasit}</details>`:"")+(API?`<div class="fb" hidden></div>`:"");
+h+=`<div class="row">${t.sjekk?`<button type="button" class="sj" data-j="${j}">Sjekk</button>`:""}${tn>=0?"":vbh}${API?`<button type="button" class="rb" data-j="${j}">Rett denne</button><button type="button" class="spor" data-j="${j}" title="Send et spørsmål om denne oppgaven">Spør</button>`:""}<button type="button" class="nul" data-j="${j}" title="Tøm svarene i denne oppgaven og skjul tilbakemeldingen">Nullstill</button><span class="mut rs"></span></div><div class="sjm" role="status"></div>${tn>=0&&vbh?"":'<div class="vk"></div>'}`+(t.orig?`<details class="orig"><summary>Vis originalen</summary><img loading="lazy" src="${t.orig}" alt="Oppgaven slik den står i eksamensfila"></details>`:"")+(t.fasit?`<details class="tfasit"><summary>Vis fasit</summary>${t.fasit}</details>`:"")+(API?`<div class="fb" hidden></div>`:"");
 return h+"</div>"}
 
 // Øyeblikkelig sjekk mot t.sjekk (fasit fra løsningsforslag/notat): tf-lista og korte felt. Se nettside-oppgaver for formatet.

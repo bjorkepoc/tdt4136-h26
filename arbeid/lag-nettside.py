@@ -144,6 +144,15 @@ for f, grp, art in filer:
 # Lista står i <!-- oppgaver: … -->: episodeoppgaver (e01/8) og eksamensoppgaver (ek2015/6), eventuelt bare noen deloppgaver
 # (ek2016/2:a),b) velger feltene og sant/usant-påstandene som begynner slik). Svarene lagres under forelesningen (l1, l2 …),
 # så eksamenene står tomme til fullprøvene. Nye oppgaver legges sist i lista, som ellers.
+# «Vis originalen»: bildet av oppgaven slik den står i eksamensfila (nettside-originaler/ekÅÅÅÅ-j.webp, laget av verktoy/lag-originaler.py).
+# Episodeoppgaver hentet fra en eksamen peker dit via kart.json. Forelesningene kopierer oppgavene og får det med seg.
+ORIG = A / "nettside-originaler"
+kart = json.loads((ORIG / "kart.json").read_text()) if (ORIG / "kart.json").exists() else {}
+for e in eps + ovinger:
+    for j, t in enumerate(e["tasks"]):
+        k = kart.get(f"{e['id']}/{j}", f"{e['id']}-{j}")
+        if (ORIG / f"{k}.webp").exists():
+            t["orig"] = f"nettside-originaler/{k}.webp"
 kilde = {e["id"]: e for e in eps + ovinger}
 forel = []
 for p in sorted((A / "nettside-forelesninger").glob("l*.md"), key=lambda p: int(p.stem[1:])):
@@ -216,6 +225,7 @@ for f, n, t in [("Lecture1-Fall2026_Part1_Pinar.pdf", "L1a", "Introduksjon: hva 
                 ("Lecture9-NLP-Fall2026.pdf", "L9", "Natural language processing"), ("Lecture10-GT-Fall2026.pdf", "L10", "Game theory"),
                 ("Lecture11-PLANNING-Fall2026.pdf", "L11", "Automated planning"), ("Lecture12-KR-ETHICS-Fall2026.pdf", "L12", "Knowledge representation og etikk"),
                 ("Lecture13-Summary-CSP-AG-GT-Logic-Fall2026.pdf", "L13", "Oppsummering: CSP, spill, spillteori, logikk"),
+                ("Lecture-Summary-2-3-10-11-24-28-Fall2026-NTNU.pdf", "L13b", "Oppsummering: agenter, søk, KR, planning, NLP, etikk"),
                 ("AssignmentLecture1-Fall2026.pdf", "AL1", "Oppgaveforelesning: search"), ("AssignmentLecture2-Fall2026.pdf", "AL2", "Oppgaveforelesning: CSP"),
                 ("AssignmentLecture3-Fall2026.pdf", "AL3", "Oppgaveforelesning: adversarial search")]:
     if n == "AL3" and date.today().isoformat() < "2026-12-04":
