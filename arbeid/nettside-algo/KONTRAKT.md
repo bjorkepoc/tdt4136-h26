@@ -52,7 +52,7 @@ Tillegg (motoren):
   graf: {                                    // valgfri
     retning: true,                           // piler på kantene
     noder: [{id, x, y, tekst, over, under, tilstand, form}],
-    kanter: [{fra, til, tekst, tilstand}]
+    kanter: [{fra, til, tekst, tilstand, pil}]   // pil (valgfri) overstyrer retning for den ene kanten
   },
   tabeller: [{tittel, kol: ["Node", "f"], rader: [["A", "7"]], marker: [0]}],  // valgfri; marker = radindekser som uthves
   kurve: {tittel, x: [0, 1, …], y: [3, 5, …], marker: 4}                      // valgfri; enkel linjekurve
@@ -74,7 +74,7 @@ Tillegg (motoren):
 
 ## Data fra tegneverktøyet
 
-- `"graf"`: `{retning: bool, noder: [{id, x, y, h?, domene?}], kanter: [{fra, til, kost?}], start: id, mal: [id…]}`. `h` brukes av heuristiske søk, `domene` (liste med verdier) av CSP (kantene er da ≠-begrensninger).
+- `"graf"`: `{retning: bool, noder: [{id, x, y, h?, domene?}], kanter: [{fra, til, kost?, rel?}], start: id, mal: [id…]}`. `h` brukes av heuristiske søk, `domene` (liste med verdier) av CSP. `rel` er begrensningen på en CSP-kant, lest «fra REL til» (`=`, `<`, `>`, `≤`, `≥` velges i tegneverktøyet; uten `rel` er kanten ≠). Med en CSP-algoritme valgt tegnes kantene med `<`, `>`, `≤` og `≥` med pil, og «Rettet (piler)» skjules.
 - `"tre"`: samme form som `rot` over.
 
 Algoritmer med `data: "graf"` eller `"tre"` må tåle all slik input (tom graf, ingen sti, mål = start, løkker, like kostnader). Node-id er fri tekst på opptil 30 tegn og kan ha mellomrom («New York»); noder med mer enn tre tegn tegnes avlange så navnet får plass. Likhet brytes alfabetisk etter node-id med mindre kursets notat sier noe annet.
@@ -103,7 +103,7 @@ Hver familiefil skal ha en `if (typeof module !== "undefined")`-blokk eller en e
 - `ALGO.side(el, id)`: fyller `el` (`#main`, klassen `wide`) med algoritmesiden. `id` er algoritmen som vises (fra `#algoritmer/<id>`), ellers en oversikt. Naviger ved å sette `location.hash = "algoritmer/" + id`; siden tegnes da på nytt av ruteren.
 - `ALGO.pseudo = {side, per}` settes av siden fra `arbeid/PSEUDOKODE.md` (bygd av `lag-nettside.py`). `#algoritmer/pseudokode` viser `side`, hele samlingen, med lenker til animasjonene. Algoritmesiden viser `per[id]` i en lukket «Pseudokode»-boks under forklaringen. En blokk i PSEUDOKODE.md knyttes til algoritmer med `<!-- algo: id1, id2 -->` rett under `### NAVN`.
 - `ALGO.verksted(el)`: hele tegneverktøyet som egen side (`#verksted`). Tegneflaten kan dras høyere i hjørnet nede til høyre; tegningen får da mer plass. Høyreklikk og dra (eller Ctrl og dra) flytter utsnittet uten å endre grafen.
-- `ALGO.verksted(el, {type, data, endret})`: kompakt utgave inni et oppgavekort (ned til 300 px bredt). `type` er `"graf"`, `"tre"` eller `undefined` (velg selv). `data` er startdata eller `undefined`. Kall `endret({type, data})` ved hver endring. Algoritmen er den første registrerte for datatypen. Inline lagres ingenting annet enn via `endret`; helsiden lagrer i `localStorage` (`tdt4136-verksted`).
+- `ALGO.verksted(el, {type, data, familie, endret})`: kompakt utgave inni et oppgavekort (ned til 300 px bredt). `type` er `"graf"`, `"tre"` eller `undefined` (velg selv). `data` er startdata eller `undefined`. Kall `endret({type, data})` ved hver endring. Algoritmen er den første registrerte for datatypen, eller den første CSP-algoritmen når `familie` er `"CSP"` (siden setter det for oppgaver som nevner CSP eller constraint graph/satisfaction) eller tegningen har domener eller `rel`. Inline lagres ingenting annet enn via `endret`; helsiden lagrer i `localStorage` (`tdt4136-verksted`).
 - `LIGNER` i `motor.js` gir linjen «Ligner på X, bare at …» øverst på algoritmesiden: `id: [id til X, "bare at …"]`. Lenken får kortnavnet fra `GRUPPER`, ellers navnet uten parentes.
 - «Sammenlign algoritmer» i tegneverktøyet kjører tegningen gjennom flere algoritmer fra samme `familie` med `kjor` og `svar`, og viser svarene i én tabell (kolonner etter `navn`) og avspillerne side om side. Valg med samme `id` følger med fra den valgte algoritmen. Algoritmesidene har en knapp som tar eksempelet med dit.
 - Fargene og typografien kommer fra sidens CSS-variabler: `--bg --surface --fg --muted --border --accent --accent-bg --ok --ok-bg --today --code` (lys og mørk modus). Egne farger skrives som `light-dark(lys, mørk)`, ikke med `prefers-color-scheme`, så de følger ☾/☀-knappen. Knapper arver sidens `button`-stil.

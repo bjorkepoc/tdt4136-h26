@@ -420,7 +420,7 @@ if(vb){const j=+vb.dataset.j,el=$("#t"+j+" .vk");if(el.firstChild){el.innerHTML=
 // endres den i en annen fane, åpnes verktøyet på nytt med den (friskTegning), så neste strek ikke skriver den gamle tilbake.
 const tegn=j=>{const el=$("#t"+j+" .vk"),t=e.tasks[j],lagret=(svar(e)[j]||{}).Tegning;
 let start=typeof t.tegn==="string"?grafData(GR[t.tegn]):t.tegn||(t.tre&&{type:"tre",data:t.tre})||(t.g&&grafData(typeof t.g==="string"?GR[t.g]:t.g));try{if(lagret)start=JSON.parse(lagret)}catch(z){}
-el.dataset.v=lagret||"";ALGO.verksted(el,{type:start&&start.type,data:start&&start.data,endret:v=>{el.dataset.v=JSON.stringify(v);set(j,"Tegning",el.dataset.v)}})};
+el.dataset.v=lagret||"";ALGO.verksted(el,{type:start&&start.type,data:start&&start.data,familie:/\bCSPs?\b|constraint (graph|satisfaction)/i.test(t.t+" "+(t.d||""))?"CSP":"",endret:v=>{el.dataset.v=JSON.stringify(v);set(j,"Tegning",el.dataset.v)}})};
 friskTegning=()=>T.querySelectorAll(".vk").forEach(el=>{const j=+el.closest(".task").id.slice(1),v=(svar(e)[j]||{}).Tegning||"";if(el.firstChild&&v!==el.dataset.v)tegn(j)});
 if(API)$("#rettalle").onclick=()=>rett(e,e.tasks.map((t,j)=>j).filter(j=>filled(svar(e)[j])));
 visFB();

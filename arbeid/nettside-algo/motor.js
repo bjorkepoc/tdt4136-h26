@@ -89,8 +89,9 @@ window.ALGO = {
       for (const c of KAND) { const s = v.length ? Math.min(...v.map(a => vdiff(a, c))) : 9; if (s > bs + 1e-6) { bs = s; best = c; } }
       return best;
     };
-    const pil = !!g.retning, loopV = new Map();
+    const loopV = new Map();
     grp.forEach(list => list.forEach((e, j) => {
+      const pil = e.k.pil ?? !!g.retning; // en CSP-kant med < eller > får pil uansett
       const p = P.get(e.a), q = P.get(e.b), tekstB = String(e.k.tekst ?? "").length * 3.6;
       const etikett = (x, y, sx, sy) => { const o = 6 + Math.abs(sx) * tekstB + Math.abs(sy) * 7; e.lx = x + sx * o; e.ly = y + sy * o; ta(e.lx, e.ly, tekstB + 2, 8); };
       if (e.a === e.b) {
@@ -179,7 +180,7 @@ window.ALGO = {
     }
     return s;
   }
-  const signatur = g => JSON.stringify([!!g.retning, (g.noder || []).map(n => [n.id, n.x, n.y, n.form || "", !!n.mal, !!n.start, String(n.tekst ?? "")]), (g.kanter || []).map(k => [k.fra, k.til])]);
+  const signatur = g => JSON.stringify([!!g.retning, (g.noder || []).map(n => [n.id, n.x, n.y, n.form || "", !!n.mal, !!n.start, String(n.tekst ?? "")]), (g.kanter || []).map(k => [k.fra, k.til, k.pil])]);
 
   // Oppdaterer en tegnet graf på stedet (så fargeovergangene animeres), eller tegner den på nytt.
   function tegnGraf(svg, g) {
@@ -586,6 +587,8 @@ window.ALGO = {
 
   // ---------- Tegneverktøyet ----------
   const NOKKEL = "tdt4136-verksted";
+  // Begrensningene en CSP-kant kan ha (csp.js leser dem som «fra REL til»); de med retning tegnes med pil.
+  const RELS = ["≠", "=", "<", ">", "≤", "≥"], RETTET = /[<>≤≥]/;
   A.verksted = (el, opts) => {
     const inline = !!opts;
     const S = { type: "graf", data: null, algo: null, valg: {}, valgt: null, vb: null, angre: [], igjen: [], svar: {}, visFasit: false };
@@ -605,7 +608,11 @@ window.ALGO = {
     const algos = () => A.alle.filter(a => a.data === S.type);
     const alg = () => algos().find(a => a.id === S.algo);
     const sikreAlgo = () => {
-      if (!alg()) { const a = algos()[0]; S.algo = a ? a.id : null; S.valg = a ? stdValg(a) : {}; }
+      if (!alg()) {
+        const l = algos(), d = S.type === "graf" && S.data || {};
+        const c = inline && (opts.familie === "CSP" || (d.noder || []).some(n => n.domene) || (d.kanter || []).some(k => k.rel));
+        const a = (c && l.find(x => x.familie === "CSP")) || l[0]; S.algo = a ? a.id : null; S.valg = a ? stdValg(a) : {};
+      }
       else S.valg = { ...stdValg(alg()), ...S.valg };
     };
     sikreAlgo();
@@ -670,7 +677,7 @@ window.ALGO = {
       return {
         retning: d.retning,
         noder: d.noder.map(n => ({ id: n.id, x: n.x, y: n.y, tekst: n.id, over: !c && fin(n.h) ? "h=" + fmt(n.h) : "", under: c && n.domene ? "{" + n.domene.join(",") + "}" : "", mal: !c && mal.has(n.id), start: !c && n.id === d.start })),
-        kanter: d.kanter.map(k => ({ fra: k.fra, til: k.til, tekst: c ? k.rel || "" : fin(k.kost) ? fmt(k.kost) : "" }))
+        kanter: d.kanter.map(k => ({ fra: k.fra, til: k.til, tekst: c ? k.rel || "" : fin(k.kost) ? fmt(k.kost) : "", ...(c && { pil: RETTET.test(k.rel || "") }) }))
       };
     };
     let drag = null;
@@ -702,6 +709,7 @@ window.ALGO = {
       rot.querySelectorAll("[data-a=type]").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === S.type));
       rot.querySelector(".algo-grafv").hidden = S.type !== "graf";
       rot.querySelector("[data-f=retning]").checked = S.type === "graf" && !!S.data.retning;
+      rot.querySelector("[data-f=retning]").parentNode.style.display = S.type === "graf" && csp() ? "none" : ""; // i CSP bestemmer begrensningen pilen
       rot.querySelector("[data-a=angre]").disabled = !S.angre.length;
       rot.querySelector("[data-a=igjen]").disabled = !S.igjen.length;
     }
@@ -787,8 +795,8 @@ window.ALGO = {
       } else if (v && S.type === "graf" && v[0] === "e" && S.data.kanter[+v.slice(1)]) {
         const k = S.data.kanter[+v.slice(1)], c = csp();
         insp.innerHTML = `<div class="algo-rad"><b>${c ? `Begrensning ${esc(k.fra)} ${esc(k.rel || "≠")} ${esc(k.til)}` : `Kant ${esc(k.fra)} ${S.data.retning ? "→" : "–"} ${esc(k.til)}`}</b>` +
-          (c ? "" : `<label class="algo-v">Kost <input class="in kort" data-f="kost" inputmode="decimal" value="${fin(k.kost) ? fmt(k.kost) : ""}" placeholder="1"></label>`) +
-          (S.data.retning && k.fra !== k.til ? `<button type="button" data-a="snu">Snu retningen</button>` : "") +
+          (c ? `<label class="algo-v">Begrensning <select data-f="rel">${[...new Set([...RELS, k.rel || "≠"])].map(r => `<option${(k.rel || "≠") === r ? " selected" : ""}>${esc(r)}</option>`).join("")}</select></label>` : `<label class="algo-v">Kost <input class="in kort" data-f="kost" inputmode="decimal" value="${fin(k.kost) ? fmt(k.kost) : ""}" placeholder="1"></label>`) +
+          ((c ? RETTET.test(k.rel || "") : S.data.retning) && k.fra !== k.til ? `<button type="button" data-a="snu">Snu retningen</button>` : "") +
           `<button type="button" data-a="slett">Slett kant</button>${LUKK}`;
       } else if (v && S.type === "tre" && tn(v.slice(1))) {
         const { n, far } = tn(v.slice(1));
@@ -800,7 +808,7 @@ window.ALGO = {
       } else {
         S.valgt = null;
         insp.innerHTML = `<p class="mut algo-hint">${S.type === "tre" ? "Klikk på en node for å endre type og verdi, legge til barn eller slette deltreet. Treet ordnes automatisk. Dra i hjørnet nede til høyre for å gjøre tegneflaten høyere." :
-          "Klikk på et tomt sted for å lage en node. Dra i ⊕ på en valgt node for å lage en kant (slipp på et tomt sted for å lage en ny node samtidig). Dra en node for å flytte den. Klikk på en node eller kant for å endre den. Høyreklikk og dra (eller Ctrl og dra) for å flytte utsnittet. Dra i hjørnet nede til høyre for å gjøre tegneflaten høyere."} Med tastaturet: gå til tegneflaten og trykk N for neste node${S.type === "tre" ? "" : " og K for neste kant"}.</p>`;
+          "Klikk på et tomt sted for å lage en node. Dra i ⊕ på en valgt node for å lage en kant (slipp på et tomt sted for å lage en ny node samtidig). Dra en node for å flytte den. Klikk på en node eller kant for å endre den. Høyreklikk og dra (eller Ctrl og dra) for å flytte utsnittet. Dra i hjørnet nede til høyre for å gjøre tegneflaten høyere."}${S.type === "graf" && csp() ? " Constraint graph: én node per variabel med domenet, én kant per binær begrensning. Klikk på en kant for å velge ≠, <, > osv. (les «fra < til», pilen viser retningen)." : ""} Med tastaturet: gå til tegneflaten og trykk N for neste node${S.type === "tre" ? "" : " og K for neste kant"}.</p>`;
       }
     }
     const inspMelding = t => { const m = insp.querySelector("[data-m=insp]"); if (m) m.textContent = t; };
@@ -822,6 +830,7 @@ window.ALGO = {
         endre(() => omdop(id, ny));
       } else if (f === "start") endre(() => { if (t.checked) S.data.start = id; else if (S.data.start === id) delete S.data.start; });
       else if (f === "mal") endre(() => { S.data.mal = t.checked ? [...new Set([...S.data.mal, id])] : S.data.mal.filter(m => m !== id); });
+      else if (f === "rel") endre(() => { const k = S.data.kanter[+id]; if (t.value === "≠") delete k.rel; else k.rel = t.value; });
       else if (f === "ttype") endre(() => { const n = tn(id).n; n.type = t.value; if (t.value !== "blad") delete n.verdi; else if (!fin(n.verdi)) n.verdi = 0; });
     });
 
