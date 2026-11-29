@@ -179,7 +179,13 @@ def forelesninger(mappe, monster, grp):
             x = copy.deepcopy(kilde[i]["tasks"][int(j)])
             if fra:  # «@2.2_A»: teksten starter ved avsnittet med denne teksten (resten av oppgaven hører til en annen forelesning)
                 d = x["d"]
-                x["d"] = d[d.rfind("<p", 0, d.index(fra.replace("_", " "))):]
+                k = d.rfind("<p", 0, d.index(fra.replace("_", " ")))
+                o = d.rfind("<ol", 0, k)
+                if o > d.rfind("</ol>", 0, k):  # klippet midt i en nummerert liste: åpne den igjen med nummeret til punktet
+                    n = int((re.match(r'<ol start="(\d+)"', d[o:]) or [0, 1])[1]) + d.count("<li", o, k) - 1
+                    x["d"] = f'<ol start="{n}">\n<li>\n' + d[k:]
+                else:
+                    x["d"] = d[k:]
                 x.pop("fig", None), x.pop("tegn", None)
             if kilde[i].get("art") == "eksamen":
                 x["t"] = f"Eksamen {kilde[i]['ep']}, " + x["t"][0].lower() + x["t"][1:]
