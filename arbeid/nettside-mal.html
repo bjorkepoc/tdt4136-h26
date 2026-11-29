@@ -451,7 +451,7 @@ navigator.clipboard?navigator.clipboard.writeText(s).then(ok,fb):fb()};if(pv)eks
 // Sjekk, fasit og retting skjules til settet er levert.
 const PT=4*3600e3;let tt;
 function prove(e){const n=e.tasks.length,b=(k,l)=>`<button type="button" data-k="${k}">${l}</button>`;
-return `<div class="eks"><div class="eks-top"><b>TDT4136 · ${e.ep} ${esc(e.title)}</b><span id="tid"></span><button type="button" class="tg" id="ovE" aria-pressed="false" title="Vis Sjekk, fasit, Spør og Rett denne før du leverer">Fasit underveis</button><button type="button" id="algoE">Algoritmer</button><button type="button" id="leksE">Leksikon</button><button type="button" id="notE">Notater</button><button type="button" id="nullE" title="Tøm svarene og start settet på nytt">Nullstill</button><button type="button" class="pri" id="lever">Lever</button></div>
+return `<div class="eks"><div class="eks-top"><b>${e.id.startsWith("ad")?"TDT4120":"TDT4136"} · ${e.ep} ${esc(e.title)}</b><span id="tid"></span><button type="button" class="tg" id="ovE" aria-pressed="false" title="Vis Sjekk, fasit, Spør og Rett denne før du leverer">Fasit underveis</button><button type="button" id="algoE">Algoritmer</button><button type="button" id="leksE">Leksikon</button><button type="button" id="notE">Notater</button><button type="button" id="nullE" title="Tøm svarene og start settet på nytt">Nullstill</button><button type="button" class="pri" id="lever">Lever</button></div>
 <section class="eks-s" id="s0"><p><button type="button" class="pri" id="startp"></button></p>${e.note}${e.intro}</section>
 <div id="tasks">${e.tasks.map((t,j)=>`<section class="eks-s" id="s${j+1}">${task(e,t,j)}</section>`).join("")}</div>
 <section class="eks-s" id="s${n+1}">${e.art==="eksamen"?e.vedlegg||'<p class="mut">Eksamenen har ingen vedlegg.</p>':'<h3>Formula sheet</h3><img class="fig" src="nettside-figurer/e14-2025-formelark.svg" alt="Formelarket fra eksamen 2025">'}</section>
@@ -460,7 +460,7 @@ return `<div class="eks"><div class="eks-top"><b>TDT4136 · ${e.ep} ${esc(e.titl
 <div class="eks-nav" role="navigation" aria-label="Oppgavene">${b("-","←")+b(0,"Forside")+e.tasks.map((t,j)=>b(j+1,j+1)).join("")+b(n+1,"Vedlegg")+b("+","→")}</div></div>`}
 function eksamen(e){const n=e.tasks.length,X=$(".eks"),p=(S.pv||(S.pv={}))[e.id]||(S.pv[e.id]={k:0});
 X.querySelectorAll("#tasks .task").forEach(el=>{const j=+el.id.slice(1),m=/^Oppgave\s+(\d+)\s*(?:\((?:(\d+)\s*p[^)]*|poeng ikke oppgitt)\))?\s*[:.–-]?\s*(.*)$/i.exec(e.tasks[j].t);
-if(m){el.querySelector("h3").textContent=m[1]+" "+m[3];el.querySelector(".sjm").previousElementSibling.insertAdjacentHTML("beforebegin",`<p class="maks">Maximum marks: ${m[2]||"ikke oppgitt"}</p>`)}
+if(m){el.querySelector("h3").textContent=m[1]+" "+m[3];el.querySelector(".sjm").previousElementSibling.insertAdjacentHTML("beforebegin",`<p class="maks">${e.id.startsWith("ad")?"Maks poeng":"Maximum marks"}: ${m[2]||"ikke oppgitt"}</p>`)}
 // Flervalg: alternativene «A. …» i teksten blir radioknapper, og tekstfeltet skjules.
 const inp=el.querySelector('.in[data-k="Alternativ"]'),ls=[...el.querySelectorAll(".d li")].filter(li=>/^[A-E][.)]\s/.test(li.textContent.trim()));
 if(inp&&ls.length){const v=(svar(e)[j]||{}).Alternativ;inp.style.display=inp.previousElementSibling.style.display="none";
