@@ -17,7 +17,7 @@ a{color:var(--accent)}
 .wrap{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:100vh}
 nav{position:sticky;top:0;height:100vh;overflow-y:auto;border-right:1px solid var(--border);padding:52px 10px 40px;background:var(--surface)}
 nav .top{font-weight:700;padding:4px 8px 10px}
-#deler{position:fixed;top:12px;left:10px;z-index:5;display:flex;gap:4px}#deler button{padding:4px 9px;font-size:13px}
+#deler{position:fixed;top:12px;left:10px;z-index:5;display:flex;gap:4px}#bildestr{position:fixed;inset:auto;top:44px;left:10px;margin:0;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--fg);font-size:13px}#bildestr:popover-open{display:flex;align-items:center;gap:10px}#bildestr input{width:160px;vertical-align:middle}#deler button{padding:4px 9px;font-size:13px}
 .wrap.lukket{grid-template-columns:minmax(0,1fr)}.wrap.lukket nav{display:none}
 .wrap.lukket main:not(.ep),.wrap.lukket main.ep .lft,.wrap.lukket main.ep.uv .rgt{padding-top:60px}
 main.ep.uv .lft,main.ep.uh .rgt,main.ep.uv .drag,main.ep.uh .drag,main.ep.uh .goov{display:none}
@@ -130,7 +130,7 @@ main.bred .lbody>ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(4
 .slv{display:grid;grid-template-columns:minmax(190px,240px) 1fr;gap:18px;align-items:start}.sll h1{font-size:1.5em;margin:0 0 12px}.sll{position:sticky;top:8px}.sll a{display:flex;gap:8px;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none;font-size:13.5px;line-height:1.35}.sll a:hover{background:var(--code)}.sll a.cur{background:var(--accent-bg);color:var(--accent)}.sll b{min-width:34px}.slv iframe{width:100%;height:calc(100vh - 56px);border:1px solid var(--border);border-radius:6px;background:var(--surface)}@media(max-width:700px){.slv{grid-template-columns:1fr}}
 .lbody li{margin:3px 0}.lbody h2{margin:22px 0 6px}
 textarea.in{min-height:90px;resize:vertical;field-sizing:content}textarea.in.en{min-height:0}
-.tg[aria-pressed="true"],#deler [aria-pressed="true"]{background:var(--accent-bg);color:var(--accent);border-color:var(--accent)}
+.tg[aria-pressed="true"],#deler [aria-pressed="true"],.ltab [aria-pressed="true"]{background:var(--accent-bg);color:var(--accent);border-color:var(--accent)}
 .pn{display:flex;justify-content:space-between;margin-top:36px}
 .ov-g{display:block;margin:8px auto 12px;width:100%}
 .ov-g line,.ov-g path.e{stroke:var(--muted);stroke-width:1.3;fill:none}
@@ -158,8 +158,9 @@ textarea.in{min-height:90px;resize:vertical;field-sizing:content}textarea.in.en{
 .sjm{font-size:14px;margin-top:6px}.sjm:empty{display:none}
 main.ep{max-width:none;padding:0}
 main.ep .lft{padding:28px 36px 40px;min-width:0}
+.ltab{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.slf{width:100%;height:calc(100vh - 160px);border:1px solid var(--border);border-radius:6px;background:var(--surface)}
 main.ep .rgt{padding:0 36px 100px;min-width:0}
-.fig{display:block;max-width:100%;margin:10px auto;background:#fff;border-radius:8px;padding:6px}
+.fig{display:block;width:var(--fig,auto);max-width:100%;margin:10px auto;background:#fff;border-radius:8px;padding:6px}
 .drag{display:none}
 .drag::after,.hdrag::after{content:"";position:absolute;left:2px;top:50%;width:3px;height:44px;margin-top:-22px;border-radius:2px;background:var(--muted);opacity:.5}
 .drag:hover::after,.drag:focus-visible::after,.drag.on::after,.hdrag:hover::after,.hdrag:focus-visible::after,.hdrag.on::after,.vdrag:hover::after,.vdrag:focus-visible::after,.vdrag.on::after{background:var(--accent);opacity:1}
@@ -180,7 +181,7 @@ main.fel{max-width:none;display:grid;grid-template-columns:repeat(auto-fill,minm
 <link rel="stylesheet" href="nettside-algo/motor.css">
 </head>
 <body>
-<button id="leksknapp" type="button" aria-haspopup="dialog" title="Slå opp et begrep (marker et ord først for å søke på det)">Leksikon</button><dialog id="leksdlg" class="dlg" data-s="ldock" closedby="any" aria-label="Leksikon"><div class="dlg-k"><button type="button" class="opp" title="Legg dette panelet øverst">↑ Øverst</button><button type="button" class="tg feste" aria-pressed="false" title="Ha leksikonet åpent til høyre mens du jobber">Fest til høyre</button><button type="button" class="lukk">Lukk</button></div><div></div></dialog><dialog id="notdlg" class="dlg" data-s="ndock" closedby="any" aria-label="Notater"><div class="dlg-k"><button type="button" class="opp" title="Legg dette panelet øverst">↑ Øverst</button><button type="button" class="tg feste" aria-pressed="false" title="Ha notatene åpne til høyre mens du jobber">Fest til høyre</button><button type="button" class="lukk">Lukk</button></div><div></div></dialog><dialog id="algodlg" class="dlg" data-s="adock" closedby="any" aria-label="Algoritmer"><div class="dlg-k"><button type="button" class="opp" title="Legg dette panelet øverst">↑ Øverst</button><button type="button" class="tg feste" aria-pressed="false" title="Ha algoritmene åpne til høyre mens du jobber">Fest til høyre</button><button type="button" class="lukk">Lukk</button></div><div></div></dialog><button type="button" class="hdrag" title="Dra for å endre bredden. Dobbeltklikk for å nullstille." aria-label="Skillelinje for panelene festet til høyre. Piltastene endrer bredden."></button><button type="button" class="vdrag" hidden title="Dra for å endre høyden. Dobbeltklikk for lik høyde." aria-label="Skillelinje mellom panelene festet til høyre. Piltastene endrer høyden."></button><button type="button" class="vdrag" hidden title="Dra for å endre høyden. Dobbeltklikk for lik høyde." aria-label="Skillelinje mellom panelene festet til høyre. Piltastene endrer høyden."></button><div class="wrap"><div id="deler"><button id="meny" type="button" aria-controls="nav">Meny</button><button id="vis-v" type="button" hidden></button><button id="vis-h" type="button" hidden>Øv selv</button><button id="tema" type="button"></button><button id="notknapp" type="button" aria-haspopup="dialog" title="Notatene dine, med en egen side for hvert notat">Notater</button></div><nav id="nav"></nav><main id="main"></main></div>
+<button id="leksknapp" type="button" aria-haspopup="dialog" title="Slå opp et begrep (marker et ord først for å søke på det)">Leksikon</button><dialog id="leksdlg" class="dlg" data-s="ldock" closedby="any" aria-label="Leksikon"><div class="dlg-k"><button type="button" class="opp" title="Legg dette panelet øverst">↑ Øverst</button><button type="button" class="tg feste" aria-pressed="false" title="Ha leksikonet åpent til høyre mens du jobber">Fest til høyre</button><button type="button" class="lukk">Lukk</button></div><div></div></dialog><dialog id="notdlg" class="dlg" data-s="ndock" closedby="any" aria-label="Notater"><div class="dlg-k"><button type="button" class="opp" title="Legg dette panelet øverst">↑ Øverst</button><button type="button" class="tg feste" aria-pressed="false" title="Ha notatene åpne til høyre mens du jobber">Fest til høyre</button><button type="button" class="lukk">Lukk</button></div><div></div></dialog><dialog id="algodlg" class="dlg" data-s="adock" closedby="any" aria-label="Algoritmer"><div class="dlg-k"><button type="button" class="opp" title="Legg dette panelet øverst">↑ Øverst</button><button type="button" class="tg feste" aria-pressed="false" title="Ha algoritmene åpne til høyre mens du jobber">Fest til høyre</button><button type="button" class="lukk">Lukk</button></div><div></div></dialog><button type="button" class="hdrag" title="Dra for å endre bredden. Dobbeltklikk for å nullstille." aria-label="Skillelinje for panelene festet til høyre. Piltastene endrer bredden."></button><button type="button" class="vdrag" hidden title="Dra for å endre høyden. Dobbeltklikk for lik høyde." aria-label="Skillelinje mellom panelene festet til høyre. Piltastene endrer høyden."></button><button type="button" class="vdrag" hidden title="Dra for å endre høyden. Dobbeltklikk for lik høyde." aria-label="Skillelinje mellom panelene festet til høyre. Piltastene endrer høyden."></button><div class="wrap"><div id="deler"><button id="meny" type="button" aria-controls="nav">Meny</button><button id="vis-v" type="button" hidden></button><button id="vis-h" type="button" hidden>Øv selv</button><button id="tema" type="button"></button><button type="button" popovertarget="bildestr" title="Gjør figurene i oppgavene større eller mindre">Bilder</button><div id="bildestr" popover><label>Størrelse på figurene <input type="range" min="20" max="100" step="5"></label><button type="button" class="vanlig">Vanlig størrelse</button></div><button id="notknapp" type="button" aria-haspopup="dialog" title="Notatene dine, med en egen side for hvert notat">Notater</button></div><nav id="nav"></nav><main id="main"></main></div>
 <script>const D = __DATA__;</script>
 <!-- Algoritmeanimasjoner og tegneverktøy, se nettside-algo/KONTRAKT.md -->
 <script src="nettside-algo/motor.js"></script><script src="nettside-algo/sok.js"></script><script src="nettside-algo/lokalt.js"></script><script src="nettside-algo/spill.js"></script><script src="nettside-algo/csp.js"></script><script src="nettside-algo/logikk.js"></script><script src="nettside-algo/plan.js"></script><script src="nettside-algo/sprak.js"></script>
@@ -374,11 +375,14 @@ function episode(e){
 // Øvingene (D.ov) bruker samme visning, bare uten video: oppgaveteksten står til venstre, oppgavene til høyre.
 const L=e.video?D.eps:D.ov.filter(x=>x.grp===e.grp),i=L.indexOf(e),pr=L[i-1],nx=L[i+1];
 const pv=/eksamen$/.test(e.art);$("#main").className=pv?"bred":"ep";
+// Forelesningene får fanene «Tekst» og «Slides»: slidene til forelesningen (L1 har tre PDF-er) vises i venstre kolonne i stedet for teksten.
+const sl=e.art==="forelesning"?D.slides.filter(x=>new RegExp(`^${e.ep}[a-z]?$`).test(x.n)):[];
 $("#main").innerHTML=pv?prove(e):`<div class="lft"><p class="mut">${e.ep}${e.pensum?" · "+e.pensum:" · "+e.art}</p><h1>${e.title}</h1>
+${sl.length?`<div class="ltab">${["Tekst",...sl.map(x=>sl.length>1?"Slides "+x.n:"Slides")].map((n,k)=>`<button type="button" data-k="${k}">${n}</button>`).join("")}</div>`:""}
 ${e.video?`<video id="v" controls preload="metadata" src="${e.video}"></video>
 <div class="row"><label><input type="checkbox" id="seen"${S.seen[e.id]?" checked":""}> Sett</label><button id="cc"></button><span class="mut">${e.len}<span class="goov"> · <a href="javascript:void 0" onclick="document.getElementById('ov').scrollIntoView()">Gå til Øv selv</a></span></span></div>
 <div class="chap">${e.chap.map(([t,n])=>`<button data-t="${t}">${fmt(t)} ${esc(n)}</button>`).join("")}</div>`:`<p>${e.kilde?`<a href="${e.kilde}" target="_blank">Originalfila ↗</a> · `:""}<a href="javascript:void 0" onclick="document.getElementById('ov').scrollIntoView()" class="goov">Gå til oppgavene</a></p>`}
-${e.note}
+${sl.length?`<div class="lnote">${e.note}</div><iframe class="slf" hidden></iframe>`:e.note}
 <div class="pn"><span>${pr?`<a href="#${pr.id}">← ${pr.ep} ${pr.title}</a>`:""}</span><span>${nx?`<a href="#${nx.id}">${nx.ep} ${nx.title} →</a>`:""}</span></div></div>
 <button type="button" class="drag" title="Dra for å endre bredden. Dobbeltklikk for å nullstille." aria-label="Skillelinje mellom video og oppgaver. Piltastene endrer bredden."></button>
 <aside class="rgt"><h2 id="ov">Øv selv</h2>${e.intro}
@@ -394,6 +398,9 @@ v.addEventListener("loadedmetadata",()=>{const p=S.pos[e.id];if(p&&p<v.duration-
 let lt=0;v.addEventListener("timeupdate",()=>{if(Math.abs(v.currentTime-lt)<5)return;lt=v.currentTime;S.pos[e.id]=lt;save()});
 v.addEventListener("ended",()=>{S.seen[e.id]=true;S.pos[e.id]=0;save();$("#seen").checked=true;nav()});
 $("#seen").onchange=x=>{S.seen[e.id]=x.target.checked;save();nav()}}
+if(sl.length){const fane=k=>{const f=$(".slf"),s=sl[k-1];document.querySelectorAll(".ltab button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.k===k));$(".lnote").hidden=!!s;f.hidden=!s;
+if(s&&f.dataset.f!==s.f){f.title=s.n+" "+s.t;f.src=(f.dataset.f=s.f)+"#view=FitH"}};fane(Math.min((S.ltab||{})[e.id]||0,sl.length));
+$(".ltab").onclick=x=>{const b=x.target.closest("button");if(!b)return;(S.ltab||(S.ltab={}))[e.id]=+b.dataset.k;save();fane(+b.dataset.k)}}
 const m=$("#main"),dg=$(".drag")||{},rw=p=>{S.rw=Math.round(Math.min(75,Math.max(20,p)));m.style.setProperty("--rw",S.rw+"%")};
 if(S.rw)rw(S.rw);
 dg.onpointerdown=x=>{if(x.button===0){dg.setPointerCapture(x.pointerId);dg.classList.add("on")}};
@@ -544,6 +551,9 @@ F.classList.toggle("flyt",ja);F.style.height=ja?h+"px":"";i.style.cssText=ja?`le
 document.addEventListener("focusin",e=>{const f=e.target.closest&&e.target.closest(".felt");if(f&&f!==F){const g=F;F=null;if(g){g.classList.remove("flyt");g.style.height=g.firstElementChild.style.cssText=""}F=f;ro.disconnect();ro.observe(f);ro.observe(f.firstElementChild);flyt()}});
 addEventListener("scroll",flyt,{passive:true,capture:true});addEventListener("resize",flyt)}
 {const m=document.querySelector('meta[name="color-scheme"]'),sys=matchMedia("(prefers-color-scheme: dark)"),k=$("#tema"),fra=()=>sys.matches?"dark":"light",naa=()=>m.content==="light dark"?fra():m.content;
+// Bildestørrelsen («Bilder» oppe til venstre): S.fig er prosent av bredden figurene (.fig) har å gå på. Uten verdi får de sin vanlige størrelse.
+{const r=$("#bildestr input"),bruk=()=>{document.documentElement.style[S.fig?"setProperty":"removeProperty"]("--fig",S.fig+"%");r.value=S.fig||100};bruk();
+r.oninput=()=>{S.fig=+r.value;bruk();save()};$("#bildestr .vanlig").onclick=()=>{delete S.fig;bruk();save()}}
 const vis=()=>{const d=naa()==="dark";k.textContent=d?"☀":"☾";k.title=k.ariaLabel=d?"Bytt til lys modus":"Bytt til mørk modus"};
 k.onclick=()=>{const t=naa()==="dark"?"light":"dark";try{t===fra()?localStorage.removeItem("tema"):localStorage.setItem("tema",t)}catch(e){}m.content=t===fra()?"light dark":t;vis()};
 sys.addEventListener("change",vis);addEventListener("storage",e=>{if(e.key==="tema"){m.content=e.newValue||"light dark";vis()}});vis()}
