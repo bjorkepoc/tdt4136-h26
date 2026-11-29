@@ -132,13 +132,23 @@ filer = [(f, "Øvinger", "øving") for f in sorted((A / "nettside-ovinger").glob
 filer += [(f, "Prøveeksamener", "prøveeksamen") for f in sorted((A / "nettside-prover").glob("*.json"), key=lambda f: (f.stem.startswith("b"), f.stem))]
 # Tidligere eksamener ordrett (nettside-eksamener/), nyeste først, i samme eksamensvisning. 2019 og 2020 ordinær er spart til fullprøvene.
 filer += [(f, "Tidligere eksamener", "eksamen") for f in sorted((A / "nettside-eksamener").glob("*.json"), reverse=True)]
-for f, grp, art in filer:
+def sett(f, grp, art):
     o = json.loads(f.read_text())
     if o.get("vis_fra", "") > date.today().isoformat():  # AL3 bygger på 2020Qv2, spart til fullprøven 03.12
-        continue
-    ovinger.append({"id": o["id"], "ep": o["ep"], "title": html.escape(o["tittel"]), "kilde": o.get("kilde", ""),
+        return None
+    return {"id": o["id"], "ep": o["ep"], "title": html.escape(o["tittel"]), "kilde": o.get("kilde", ""),
                     "note": md(o.get("om", "")), "intro": md(o.get("intro", "")), "tasks": klargjor(o["tasks"], o["id"] in PAPIR or art == "eksamen"), "vedlegg": md(o.get("vedlegg", "")),
-                    "fasit": md(o.get("fasit", "")), "grp": grp, "art": art})
+                    "fasit": md(o.get("fasit", "")), "grp": grp, "art": art}
+
+
+ovinger += [s for s in (sett(*x) for x in filer) if s]
+# AlgDat (TDT4120) er en egen del av siden. arbeid/algdat er en symlenke til det prosjektet (ikke med i den offentlige kopien),
+# og innholdet ligger i nettside/ der: forelesninger/adN.md (samme format som her), eksamener/*.json og oppgaver/*.json.
+# Svarene får id-er som begynner på «ad», så server.py legger «Rett denne» i svar/ko-algdat.jsonl.
+AD = A / "algdat"
+ADN = AD / "nettside"
+adsett = [s for s in [sett(f, "AlgDat: eksamener", "eksamen") for f in sorted((ADN / "eksamener").glob("*.json"), reverse=True)] +
+          [sett(f, "AlgDat: øvingsoppgaver", "øving") for f in sorted((ADN / "oppgaver").glob("*.json"))] if s]
 
 # Forelesningene (nettside-forelesninger/lN.md): undervisningen til venstre, og til høyre alle eksamensoppgavene som hører til.
 # Lista står i <!-- oppgaver: … -->: episodeoppgaver (e01/8) og eksamensoppgaver (ek2015/6), eventuelt bare noen deloppgaver
@@ -153,40 +163,46 @@ for e in eps + ovinger:
         k = kart.get(f"{e['id']}/{j}", f"{e['id']}-{j}")
         if (ORIG / f"{k}.webp").exists():
             t["orig"] = f"nettside-originaler/{k}.webp"
-kilde = {e["id"]: e for e in eps + ovinger}
-forel = []
-for p in sorted((A / "nettside-forelesninger").glob("l*.md"), key=lambda p: int(p.stem[1:])):
-    t = p.read_text()
-    ep, title = re.match(r"# (L\d+) – (.+)", t).groups()
-    tasks = []
-    for ref in re.search(r"<!-- oppgaver: (.*?) -->", t)[1].split():
-        ref, _, fra = ref.partition("@")
-        r, _, deler = ref.partition(":")
-        i, j = r.split("/")
-        x = copy.deepcopy(kilde[i]["tasks"][int(j)])
-        if fra:  # «@2.2_A»: teksten starter ved avsnittet med denne teksten (resten av oppgaven hører til en annen forelesning)
-            d = x["d"]
-            x["d"] = d[d.rfind("<p", 0, d.index(fra.replace("_", " "))):]
-            x.pop("fig", None), x.pop("tegn", None)
-        if kilde[i]["id"].startswith("ek"):
-            x["t"] = f"Eksamen {kilde[i]['ep']}, " + x["t"][0].lower() + x["t"][1:]
-        if deler:
-            d = tuple(x.replace("_", " ") for x in deler.split(","))  # _ står for mellomrom
-            x["f"] = [f for f in x["f"] if f[0].startswith(d)]
-            n = [k for k, s in enumerate(x.get("tf", [])) if s.startswith(d)]
-            if x.get("tf"):
-                x["tf"] = [x["tf"][k] for k in n]
-            if k := x.get("sjekk"):  # Sjekk bare for deloppgavene som er med
-                k["tf"] = [k["tf"][m] for m in n] if k.get("tf") else []
-                k["f"] = {l: v for l, v in k.get("f", {}).items() if l in {f[0] for f in x["f"]}}
-                if not (k["tf"] or k["f"] or k.get("grid")):
-                    del x["sjekk"]
-        tasks.append(x)
-    body = re.sub(r"\A# .*\n|^> Pensum: .*\n|<!-- oppgaver: .*? -->\n?", "", drop(t, "Oppgavene"), flags=re.M)
-    pensum = re.search(r"^> Pensum: (.+)$", t, re.M)
-    forel.append({"id": p.stem, "ep": ep, "title": html.escape(title), "pensum": html.escape(pensum[1]) if pensum else "", "kilde": "", "note": md(body),
-                  "intro": md(section(t, "Oppgavene")), "tasks": tasks, "vedlegg": "", "fasit": "", "grp": "Forelesninger", "art": "forelesning"})
-ovinger[:0] = forel
+kilde = {e["id"]: e for e in eps + ovinger + adsett}
+
+
+def forelesninger(mappe, monster, grp):
+    ut = []
+    for p in sorted(mappe.glob(monster), key=lambda p: int(re.sub(r"\D", "", p.stem))):
+        t = p.read_text()
+        ep, title = re.match(r"# ([A-Z]+\d+) – (.+)", t).groups()
+        tasks = []
+        for ref in re.search(r"<!-- oppgaver: (.*?) -->", t)[1].split():
+            ref, _, fra = ref.partition("@")
+            r, _, deler = ref.partition(":")
+            i, j = r.split("/")
+            x = copy.deepcopy(kilde[i]["tasks"][int(j)])
+            if fra:  # «@2.2_A»: teksten starter ved avsnittet med denne teksten (resten av oppgaven hører til en annen forelesning)
+                d = x["d"]
+                x["d"] = d[d.rfind("<p", 0, d.index(fra.replace("_", " "))):]
+                x.pop("fig", None), x.pop("tegn", None)
+            if kilde[i].get("art") == "eksamen":
+                x["t"] = f"Eksamen {kilde[i]['ep']}, " + x["t"][0].lower() + x["t"][1:]
+            if deler:
+                d = tuple(x.replace("_", " ") for x in deler.split(","))  # _ står for mellomrom
+                x["f"] = [f for f in x["f"] if f[0].startswith(d)]
+                n = [k for k, s in enumerate(x.get("tf", [])) if s.startswith(d)]
+                if x.get("tf"):
+                    x["tf"] = [x["tf"][k] for k in n]
+                if k := x.get("sjekk"):  # Sjekk bare for deloppgavene som er med
+                    k["tf"] = [k["tf"][m] for m in n] if k.get("tf") else []
+                    k["f"] = {l: v for l, v in k.get("f", {}).items() if l in {f[0] for f in x["f"]}}
+                    if not (k["tf"] or k["f"] or k.get("grid")):
+                        del x["sjekk"]
+            tasks.append(x)
+        body = re.sub(r"\A# .*\n|^> Pensum: .*\n|<!-- oppgaver: .*? -->\n?", "", drop(t, "Oppgavene"), flags=re.M)
+        pensum = re.search(r"^> Pensum: (.+)$", t, re.M)
+        ut.append({"id": p.stem, "ep": ep, "title": html.escape(title), "pensum": html.escape(pensum[1]) if pensum else "", "kilde": "", "note": md(body),
+                   "intro": md(section(t, "Oppgavene")), "tasks": tasks, "vedlegg": "", "fasit": "", "grp": grp, "art": "forelesning"})
+    return ut
+
+
+ovinger = forelesninger(A / "nettside-forelesninger", "l*.md", "Forelesninger") + ovinger + forelesninger(ADN / "forelesninger", "ad*.md", "AlgDat") + adsett
 
 valgfri = lambda p: md(p.read_text()) if p.exists() else ""  # seeplan og feillogg er personlige og finnes ikke i den offentlige kopien
 intro, _, rest = (A / "LEKSIKON.md").read_text().partition("\n## ")
@@ -233,6 +249,10 @@ for f, n, t in [("Lecture1-Fall2026_Part1_Pinar.pdf", "L1a", "Introduksjon: hva 
     sti = A / "slides" / f if n == "AL1" else EX.parent / f
     assert sti.exists(), sti
     slides.append({"n": n, "t": t, "f": ("slides/" if n == "AL1" else "../materiale/Files/") + quote(f)})
+# AlgDat: lysarkene til forelesning N (materiale/Forelesninger/fNN.pdf i TDT4120) står i fanen ved siden av teksten.
+for e in ovinger:
+    if e["grp"] == "AlgDat" and (AD / "materiale" / "Forelesninger" / (f := f"f{int(e['ep'][1:]):02d}.pdf")).exists():
+        slides.append({"n": e["ep"], "t": html.unescape(e["title"]), "f": "algdat/materiale/Forelesninger/" + f})
 D = {"boka": boka, "slides": slides, "pseudo": pseudo, "eps": eps, "ov": ovinger, "leks": {"intro": md(re.sub(r"^# .*\n", "", intro)), "body": md("## " + rest)}, "plan": valgfri(V / "SEEPLAN.md"), "feil": valgfri(A / "FEILLOGG.md"),
      "feller": "<h1>Alle eksamensfeller</h1><p>Sjekklista for den siste uka, samlet fra alle episodene.</p>" + "".join(feller), "exams": eksamener}
 page = (A / "nettside-mal.html").read_text().replace("__DATA__", json.dumps(D, ensure_ascii=False).replace("</", "<\\/"))

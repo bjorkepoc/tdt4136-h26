@@ -7,6 +7,7 @@
 - «Svar på papir» lagrer bildet i arbeid/svar/bilder/ (JPEG, skalert av siden) og gir filnavnet tilbake.
 - «Rett denne» legger oppgaven i arbeid/svar/ko.jsonl. Tilbakemeldingen skrives til
   arbeid/svar/tilbakemelding.json ({"e05": {"0": {"tekst": …, "tid": …}}}) og vises under oppgaven.
+  AlgDat-delen (id-er som begynner på «ad») bruker ko-algdat.jsonl og tilbakemelding-algdat.json.
 Lytter bare på 127.0.0.1."""
 import base64
 import json
@@ -25,6 +26,7 @@ VERTER = {f"localhost:{PORT}", f"127.0.0.1:{PORT}"}
 EGNE = {"http://" + v for v in VERTER}
 ROT = A.parent
 LOV = (ROT / "arbeid", ROT / "materiale")  # bare det siden bruker, ikke resten av prosjektet
+AD = A / "algdat"  # AlgDat (TDT4120): symlenke til det prosjektet; siden bruker nettside/ og materiale/ der
 LAAS = threading.Lock()
 
 
@@ -89,7 +91,8 @@ class H(SimpleHTTPRequestHandler):
         self.left = None
         path = self.translate_path(self.path)
         ekte = Path(path).resolve()
-        if not any(ekte == r or r in ekte.parents for r in LOV):
+        ad = AD.resolve()
+        if not any(ekte == r or r in ekte.parents for r in LOV + (ad / "nettside", ad / "materiale")):
             self.send_error(404)
             return None
         m = re.fullmatch(r"bytes=(\d*)-(\d*)", self.headers.get("Range", ""))
@@ -182,7 +185,8 @@ class H(SimpleHTTPRequestHandler):
                     skriv_svar(ut)
             else:
                 body["sendt"] = time.strftime("%Y-%m-%d %H:%M:%S")
-                with open(SV / "ko.jsonl", "a") as f:
+                ko = "ko-algdat.jsonl" if str(body.get("eid", "")).startswith("ad") else "ko.jsonl"  # AlgDat rettes av en egen økt
+                with open(SV / ko, "a") as f:
                     f.write(json.dumps(body, ensure_ascii=False) + "\n")
         self.svar(ut)
 
