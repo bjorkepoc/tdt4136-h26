@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TDT4136 overview</title>
+<!-- Kilde for TDT4136-oversikt.pdf: Chrome headless, A4 liggende (se kommandoen i AGENTS.md). Samme oppsett som AlgDat-oversikten. -->
+<style>
+@page { size: A4 landscape; margin: 8mm 9mm; }
+* { box-sizing: border-box; }
+body { margin: 0; zoom: .87; font: 7.9pt/1.25 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #1b1b1b; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #222; padding-bottom: 2pt; margin-bottom: 4pt; }
+h1 { font-size: 13pt; margin: 0; white-space: nowrap; }
+header p { max-width: 64%; text-align: right; margin: 0; color: #555; font-size: 7.6pt; }
+.tema { --c: #455a64; --l: #eceff1; margin-top: 6pt; }
+.tema > h2 { background: var(--c); color: #fff; font-size: 10.5pt; margin: 0 0 3pt; padding: 2.5pt 7pt; border-radius: 3pt; break-after: avoid; }
+.tema > h2 small { font-weight: 400; opacity: .85; font-size: 8pt; margin-left: 6pt; }
+h3 { font-size: 8.8pt; margin: 5pt 0 2pt; color: var(--c); break-after: avoid; }
+table { width: 100%; border-collapse: collapse; margin-bottom: 3pt; }
+th { background: var(--l); color: #111; text-align: left; font-size: 7.4pt; padding: 1.8pt 4pt; border-bottom: 1.2px solid var(--c); }
+td { padding: 1.5pt 4pt; border-bottom: .5px solid #d9d9d9; vertical-align: top; }
+tr { break-inside: avoid; }
+td.n { font-weight: 700; }
+td.n span:not(.s):not(.u) { display: block; font-weight: 400; color: #666; font-size: 7pt; }
+td.k { white-space: nowrap; }
+b.v { color: var(--c); }
+.boks { border: 1px solid var(--c); background: var(--l); border-radius: 3pt; padding: 3pt 6pt; break-inside: avoid; }
+.boks p { margin: 1.5pt 0; }
+.boks ul, .boks ol { margin: 1pt 0; padding-left: 11pt; }
+.boks li { margin: .8pt 0; }
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6pt; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6pt; }
+.g2 > *, .g3 > * { min-width: 0; }
+.ny { break-before: page; }
+.t1 { --c: #455a64; --l: #eceff1; }
+.t2 { --c: #1565c0; --l: #e3f0fc; }
+.t3 { --c: #6a1b9a; --l: #f3e8f8; }
+.t4 { --c: #2e7d32; --l: #e8f5e9; }
+.t5 { --c: #e65100; --l: #fff1e3; }
+.t6 { --c: #00838f; --l: #e0f4f5; }
+.t7 { --c: #c62828; --l: #fdeaea; }
+.t8 { --c: #ad1457; --l: #fce8f0; }
+.t9 { --c: #4e342e; --l: #f1ebe8; }
+.s { color: #e0a800; }
+.merk { color: #555; font-size: 7.3pt; }
+.u { color: #c62828; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>TDT4136 Introduction to Artificial Intelligence: overview</h1>
+  <p>b = branching factor, d = depth of the shallowest goal, m = maximum depth, C* = optimal cost, ε = smallest action cost. Complete = finds a solution when one exists; optimal = finds the cheapest. <span class="s">★</span>&nbsp;= asked in at least 3 of the 10 exams 2015-2025 (2019 and ordinary 2020 not counted). L = lecture, AIMA = book (Global Edition). <span class="u">‡</span>&nbsp;= the summary slides of 28.11 (L13b) list it as “not in the exam”, but Canvas has it in the syllabus and L3 taught it: know it briefly.</p>
+</header>
+
+<!-- ======================= 1. SEARCH ======================= -->
+<section class="tema t2">
+<h2>1. Search: uninformed and informed <span class="s">★</span> <small>L2, L3, A1 · AIMA 3</small></h2>
+<table>
+  <colgroup><col style="width:10.5%"><col style="width:8%"><col style="width:9%"><col style="width:7.5%"><col style="width:7.5%"><col style="width:7%"><col style="width:28%"><col style="width:22.5%"></colgroup>
+  <tr><th>Algorithm</th><th>Complete?</th><th>Optimal?</th><th>Time</th><th>Space</th><th>Goal test</th><th>How it works</th><th>Requirements, pitfalls</th></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;BFS<span>breadth-first</span></td><td>yes, if b finite</td><td>yes, if all costs equal</td><td class="k">O(b<sup>d</sup>)</td><td class="k">O(b<sup>d</sup>)</td><td><b>early</b>, when generated</td><td><b>FIFO queue</b>. Expands the shallowest node. Skips children already in reached.</td><td>Stops as soon as the goal is <b>generated</b>. Memory is the problem, not time.</td></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;UCS<span>uniform-cost (Dijkstra)</span></td><td>yes, if b finite and costs ≥ ε &gt; 0</td><td>yes</td><td class="k" colspan="2">O(b<sup>1+⌊C*/ε⌋</sup>)</td><td><b>late</b>, when expanded</td><td>Priority queue on <b>f = g</b>, the path cost so far. Replaces a frontier node if a cheaper path is found.</td><td>Goal test at expansion: a goal generated early via a costly path is not returned before cheaper paths are checked.</td></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;DFS<span>depth-first</span></td><td>no (infinite paths, cycles); yes in finite spaces with cycle check</td><td>no</td><td class="k">O(b<sup>m</sup>)</td><td class="k"><b class="v">O(bm)</b></td><td>(late)</td><td><b>LIFO stack</b>. Expands the deepest node. Tree-like: no reached table, only the current path.</td><td>Children pushed in reverse so the first one alphabetically is expanded first. A self-loop first can give an endless loop.</td></tr>
+  <tr><td class="n">DLS<span>depth-limited</span></td><td>no, if ℓ &lt; d</td><td>no</td><td class="k">O(b<sup>ℓ</sup>)</td><td class="k">O(bℓ)</td><td></td><td>DFS that treats depth ℓ as leaves. Returns <i>cutoff</i> or <i>failure</i>.</td><td>Cutoff ≠ failure: cutoff means "maybe deeper".</td></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;IDS<span>iterative deepening</span></td><td>yes, if b finite</td><td>yes, if all costs equal</td><td class="k">O(b<sup>d</sup>)</td><td class="k"><b class="v">O(bd)</b></td><td></td><td>DLS with ℓ = 0, 1, 2, … until a solution is found.</td><td>Repeats the top levels, but the cost is dominated by the last level. Best uninformed choice for a large space with unknown d.</td></tr>
+  <tr><td class="n"><span class="u">‡</span>&nbsp;Bidirectional</td><td>yes, if b finite (both BFS/UCS)</td><td>yes, if costs equal (or UCS)</td><td class="k" colspan="2">O(b<sup>d/2</sup>)</td><td>frontiers meet</td><td>Search forward from the start and backward from the goal.</td><td>Needs reversible actions and one explicit goal state.</td></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;Greedy best-first</td><td>yes in finite spaces (graph search), not in infinite</td><td>no</td><td class="k" colspan="2">O(|V|) worst; O(bm) with a good h</td><td>late</td><td>Priority queue on <b>f = h</b>, the estimate to the goal.</td><td>Ignores g, so it takes the path that <i>looks</i> closest. Often suboptimal.</td></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;A*</td><td>yes (b finite, costs ≥ ε &gt; 0)</td><td>yes, h admissible (tree-like) / consistent (graph)</td><td class="k" colspan="2">exponential in the worst case; keeps all nodes in memory</td><td><b>late</b></td><td>Priority queue on <b>f = g + h</b>. Expands all nodes with f &lt; C*, some with f = C*, none with f &gt; C*.</td><td>Inconsistent h in graph search may need to reopen nodes. Tie-break alphabetically unless stated.</td></tr>
+  <tr><td class="n"><span class="u">‡</span>&nbsp;Weighted A*</td><td>yes</td><td>no: cost ≤ W·C*</td><td colspan="2">usually far fewer nodes than A*</td><td>late</td><td><b>f = g + W·h</b>, W &gt; 1. W = 1 gives A*, W → ∞ approaches greedy.</td><td>Bounded suboptimal: trades optimality for speed.</td></tr>
+  <tr><td class="n"><span class="u">‡</span>&nbsp;IDA*, RBFS, SMA*<span>memory-bounded</span></td><td colspan="2">optimal with admissible h (SMA*: if the optimal path fits in memory)</td><td colspan="2">IDA*, RBFS: linear space</td><td></td><td>IDA*: iterative deepening on an f-cutoff. RBFS: remembers the best alternative f. SMA*: drops the worst leaf when memory is full.</td><td>Definition level only.</td></tr>
+</table>
+<div class="g3">
+  <div class="boks">
+    <h3><span class="s">★</span>&nbsp;Heuristics</h3>
+    <ul>
+      <li><b>Admissible:</b> h(n) ≤ h*(n), never overestimates the true cost to the goal.</li>
+      <li><b>Consistent</b> (monotone): <b>h(n) ≤ c(n, a, n′) + h(n′)</b> for every edge, and h(goal) = 0. Triangle inequality.</li>
+      <li><b>Consistent ⟹ admissible</b>, not the other way. With a consistent h, f never decreases along a path, so A* graph search never reopens a node.</li>
+      <li><span class="u">‡</span>&nbsp;<b>Dominance:</b> h₂(n) ≥ h₁(n) for all n, both admissible ⟹ A* with h₂ expands no more nodes. max(h₁, h₂) is admissible and dominates both.</li>
+      <li><span class="u">‡</span>&nbsp;<b>Relaxed problem:</b> remove constraints on the actions. Its optimal cost is an admissible (and consistent) heuristic. 8-puzzle: misplaced tiles h₁, Manhattan distance h₂ ≥ h₁.</li>
+      <li><span class="u">‡</span>&nbsp;<b>Effective branching factor b*:</b> N + 1 = 1 + b* + (b*)² + … + (b*)<sup>d</sup>. Close to 1 is good.</li>
+    </ul>
+  </div>
+  <div class="boks">
+    <h3>Problem formulation and search versions</h3>
+    <ul>
+      <li>States, initial state, actions, transition model RESULT(s, a), goal test, action cost. Solution = path; optimal = lowest path cost.</li>
+      <li><b>Graph search</b> keeps a <b>reached</b> table and skips repeated states. <b>Tree-like search</b> does not, so it can revisit states and loop.</li>
+      <li><b>Early goal test</b> (BFS): when a node is generated. <b>Late</b> (UCS, A*, greedy): when it is taken out to be expanded. Read the task, it may say otherwise.</li>
+      <li>A node is <b>generated</b> when it is created as a child; it is <b>expanded</b> when its children are created.</li>
+      <li>Frontier = generated but not expanded. Write it after every step for partial credit.</li>
+    </ul>
+  </div>
+  <div class="boks">
+    <h3><span class="s">★</span>&nbsp;Tracing recipe</h3>
+    <ol>
+      <li>Write the frontier (with g, h or f) and the reached set at every step.</li>
+      <li>Children in alphabetical order; ties broken alphabetically (or by the task's rule).</li>
+      <li>BFS: stop when the goal is <b>generated</b>. UCS, A*: stop when the goal is <b>expanded</b>.</li>
+      <li>Report expansion order, path and cost separately; they are graded separately.</li>
+      <li>Check admissibility node by node: h(n) ≤ cheapest real cost from n. Consistency edge by edge, <b>both directions</b> on an undirected graph: |h(n) − h(n′)| ≤ c(n, n′).</li>
+    </ol>
+  </div>
+</div>
+</section>
+
+<!-- ======================= 2. LOCAL SEARCH ======================= -->
+<section class="tema t6">
+<h2>2. Local search and complex environments <span class="s">★</span> <small>L3 · AIMA 4.1-4.5</small></h2>
+<div class="g2">
+<table>
+  <colgroup><col style="width:19%"><col style="width:52%"><col style="width:29%"></colgroup>
+  <tr><th>Algorithm</th><th>How it works</th><th>Complete, pitfalls</th></tr>
+  <tr><td class="n">Hill climbing<span>steepest ascent</span></td><td>Keep one complete state; move to the best neighbour; stop when no neighbour is better.</td><td>Stuck at <b>local maxima</b>, <b>ridges</b>, <b>plateaus</b>. Not complete. O(1) memory.</td></tr>
+  <tr><td class="n">Variants</td><td><b>Sideways moves</b> (limited number) for shoulders; <b>stochastic</b>: random uphill move; <b>first-choice</b>: first better neighbour; <b>random restart</b>: restart from random states.</td><td>Random restart is complete with probability → 1.</td></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;Simulated annealing</td><td>Pick a random neighbour. Better: always move. Worse: move with <b>P = e<sup>ΔE/T</sup></b>, ΔE = value(next) − value(current) &lt; 0. T is lowered by a schedule.</td><td>P ≤ 1 always (exponent ≤ 0). High T: almost random walk; T → 0: hill climbing. Slow enough cooling finds the global optimum with probability → 1.</td></tr>
+  <tr><td class="n">Local beam search</td><td>Keep k states; generate all their successors; keep the k best.</td><td>Not k independent restarts: information is shared. Stochastic beam picks k at random weighted by value.</td></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;Genetic algorithm</td><td>Population of strings. <b>Selection</b> by fitness, <b>crossover</b> at a random point (big steps, combines parents), <b>mutation</b> of a random position with small probability (small steps, new values, keeps diversity).</td><td>Crossover alone cannot create values missing from the population.</td></tr>
+</table>
+<div>
+  <div class="boks">
+    <b>Nondeterministic actions: AND-OR search</b>
+    <ul>
+      <li><b>OR node</b>: the agent chooses an action (one child must work). <b>AND node</b>: the environment chooses the outcome (<b>every</b> child must work).</li>
+      <li>Solution = <b>conditional plan</b>: [Suck, if State = 5 then [Right, Suck] else []]. Loops allowed with labels when retrying eventually works.</li>
+    </ul>
+    <b>No observation: belief states</b> (sensorless)
+    <ul>
+      <li>Belief state = set of physical states the agent might be in. N states give up to 2<sup>N</sup> belief states.</li>
+      <li><b>Predict:</b> b′ = ∪<sub>s∈b</sub> RESULT(s, a). <b>Update</b> with percept o: keep the states consistent with o.</li>
+      <li>Goal reached when <b>every</b> state in the belief state is a goal.</li>
+      <li>Nondeterministic = several possible outcomes of an action. Partially observable = the agent cannot see the whole state. Different things.</li>
+    </ul>
+    <b>Online search:</b> the agent must act to learn the transition model; competitive ratio = actual cost / optimal cost; LRTA* updates h from experience.
+  </div>
+</div>
+</div>
+</section>
+
+<!-- ======================= 3. CSP ======================= -->
+<section class="tema t4">
+<h2>3. Constraint satisfaction problems <span class="s">★</span> <small>L4, L13, A2 · AIMA 5</small></h2>
+<table>
+  <colgroup><col style="width:12%"><col style="width:12%"><col style="width:44%"><col style="width:32%"></colgroup>
+  <tr><th>Algorithm / heuristic</th><th>Time</th><th>How it works</th><th>Requirements, pitfalls</th></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;Backtracking search</td><td class="k">O(d<sup>n</sup>) worst</td><td>DFS over partial assignments: choose a variable, try its values in order, check constraints, undo on failure.</td><td>Commutative: assign one variable per level, so the tree has d<sup>n</sup> leaves, not n!·d<sup>n</sup>.</td></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;MRV<span>minimum remaining values</span></td><td></td><td>Choose the variable with the <b>fewest legal values</b> left ("fail first", most constrained variable).</td><td>Ties: use the <b>degree heuristic</b>, then the task's order.</td></tr>
+  <tr><td class="n">Degree heuristic</td><td></td><td>Choose the variable involved in the <b>most constraints with unassigned variables</b>.</td><td>Mostly a tie-breaker for MRV; good for the first variable.</td></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;LCV<span>least constraining value</span></td><td></td><td>Try first the value that <b>rules out the fewest values</b> in the neighbours' domains.</td><td>Variable: fail first. Value: fail last (keep options open).</td></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;Forward checking</td><td></td><td>After X = v, remove from each <b>unassigned neighbour</b> of X the values inconsistent with v. Empty domain ⟹ backtrack.</td><td>Only looks one step: does not check neighbour against neighbour.</td></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;AC-3</td><td class="k"><b class="v">O(cd³)</b></td><td>Queue = all arcs (X<sub>i</sub>, X<sub>j</sub>). REVISE removes each x ∈ D<sub>i</sub> with no y ∈ D<sub>j</sub> satisfying the constraint. If D<sub>i</sub> shrank, add (X<sub>k</sub>, X<sub>i</sub>) for every neighbour X<sub>k</sub> ≠ X<sub>j</sub>. Empty domain ⟹ no solution.</td><td>c = number of binary constraints, d = domain size. Arc consistency does not guarantee a solution exists. Each constraint gives <b>two</b> arcs.</td></tr>
+  <tr><td class="n">MAC</td><td></td><td>Maintaining arc consistency: after each assignment run AC-3 with the arcs (X<sub>j</sub>, X<sub>i</sub>) for unassigned neighbours X<sub>j</sub>.</td><td>Stronger than forward checking.</td></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;Min-conflicts</td><td></td><td>Local search on complete assignments: pick a <b>random conflicted variable</b>, give it the value with the <b>fewest conflicts</b> (ties at random).</td><td>The variable is random, only the value is greedy. Very fast on n-queens.</td></tr>
+  <tr><td class="n">Tree-structured CSP</td><td class="k">O(nd²)</td><td>Topological order, arc consistency from the leaves up, assign from the root down.</td><td><b>Outside the 2026 syllabus</b> (5.5 removed), although 2025 Q7 asked it.</td></tr>
+</table>
+<div class="g3">
+  <div class="boks">
+    <b>Formulation:</b> variables X, domains D, constraints C. Constraint graph: one node per variable, an edge per binary constraint. <b>Unary</b> (one variable), <b>binary</b> (two), <b>global</b> (any number, e.g. Alldiff).
+    <ul>
+      <li>Constraints are always over the <b>variables</b>, never over values: Alldiff(X1, …, X5).</li>
+      <li>A global constraint can be drawn as a hyperedge or replaced by binary ≠ between all pairs.</li>
+      <li>Cryptarithmetic: auxiliary carry variables C1, C2, … make the column constraints.</li>
+    </ul>
+  </div>
+  <div class="boks">
+    <b>Consistency levels</b>
+    <ul>
+      <li><b>Node consistent:</b> every value satisfies the unary constraints.</li>
+      <li><b>Arc consistent:</b> X<sub>i</sub> → X<sub>j</sub> when every value in D<sub>i</sub> has a support in D<sub>j</sub>. Arcs are directed.</li>
+      <li><b>Path consistent:</b> every consistent pair {X<sub>i</sub>, X<sub>j</sub>} extends to a third variable X<sub>m</sub>.</li>
+      <li><b>k-consistent:</b> any consistent assignment to k − 1 variables extends to any k-th.</li>
+    </ul>
+  </div>
+  <div class="boks">
+    <b><span class="s">★</span>&nbsp;AC-3 table recipe</b>
+    <ol>
+      <li>Write the queue of arcs first, in the order given.</li>
+      <li>For each arc X → Y: which values of X lose all support in Y?</li>
+      <li>Write the new domain, then which arcs Z → X go back in the queue (all neighbours except Y).</li>
+      <li>A domain of size 1 often prunes its Alldiff neighbours next.</li>
+    </ol>
+  </div>
+</div>
+</section>
+
+<!-- ======================= 4. ADVERSARIAL SEARCH ======================= -->
+<section class="tema t7">
+<h2>4. Adversarial search <span class="s">★</span> <small>L8, L13, A3 · AIMA 6</small></h2>
+<table>
+  <colgroup><col style="width:12%"><col style="width:15%"><col style="width:43%"><col style="width:30%"></colgroup>
+  <tr><th>Algorithm</th><th>Time / space</th><th>How it works</th><th>Pitfalls</th></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;Minimax</td><td class="k">O(b<sup>m</sup>) / O(bm)</td><td>DFS to the leaves. MAX node: max of children; MIN node: min of children. Values are utilities for MAX.</td><td>Optimal against an optimal opponent. Multiplayer: a <b>vector</b> of utilities, each player maximizes its own component.</td></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;Alpha-beta</td><td class="k">best O(b<sup>m/2</sup>), random O(b<sup>3m/4</sup>)</td><td><b>α</b> = best value MAX can guarantee on the path so far, <b>β</b> = best for MIN. Prune the rest of a node's children when <b>α ≥ β</b>. α is updated at MAX nodes, β at MIN nodes, passed down.</td><td><b>Same root value as minimax.</b> Pruning depends on move ordering. Justify each prune: "α = 5 ≥ β = 3, so prune".</td></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;Expectiminimax</td><td class="k">O(b<sup>m</sup>n<sup>m</sup>)</td><td>Adds <b>chance nodes</b>: value = Σ P(outcome) · value(child). MAX and MIN as before. Expectimax (L8): only MAX and chance nodes.</td><td>n = number of distinct chance outcomes. Scale of EVAL matters (only order-preserving transformations are safe for minimax, not for chance).</td></tr>
+  <tr><td class="n">Heuristic cutoff<span>H-MINIMAX</span></td><td></td><td>Stop at a depth limit (cutoff test) and use <b>EVAL</b> (e.g. weighted linear w₁f₁ + … + wₙfₙ).</td><td><b>Horizon effect:</b> a bad event pushed beyond the depth limit. <b>Quiescence search:</b> search on in unstable positions.</td></tr>
+  <tr><td class="n">MCTS</td><td></td><td><b>Selection</b> (UCB1: U/N + C·√(ln N<sub>parent</sub> / N)), <b>expansion</b>, <b>simulation</b> (playout to the end), <b>back-propagation</b> of the result. Move = most visited child.</td><td>Averages many playouts, so one bad evaluation matters less than in α-β. Good when b is huge (Go) or EVAL is hard to write.</td></tr>
+  <tr><td class="n">Regret matching<span>L8, L13 (not in the book)</span></td><td></td><td>Regret = utility an action would have given minus what you got. Sum regrets, set negatives to 0, normalize to probabilities.</td><td>In self-play the average strategy converges to equilibrium.</td></tr>
+</table>
+</section>
+
+<!-- ======================= 5. GAME THEORY ======================= -->
+<section class="tema t5">
+<h2>5. Game theory <span class="s">★</span> <small>L10, L13 · AIMA 17.2.1-17.2.3</small></h2>
+<div class="g3">
+  <div class="boks">
+    <b>Definitions</b>
+    <ul>
+      <li><b>Strictly dominant:</b> better than every other strategy whatever the others do. <b>Weakly:</b> at least as good always, better sometimes.</li>
+      <li><b>Dominant strategy equilibrium:</b> every player plays a dominant strategy.</li>
+      <li><b><span class="s">★</span>&nbsp;Nash equilibrium:</b> no player gains by changing strategy alone. Check each cell: is each payoff the best in its column (player 1) / row (player 2)?</li>
+      <li><b>Pareto optimal:</b> no outcome is better for someone and worse for no one. <b>Social welfare:</b> sum of utilities.</li>
+      <li><b>Zero-sum:</b> payoffs sum to 0; maximin = minimax value.</li>
+    </ul>
+  </div>
+  <div class="boks">
+    <b><span class="s">★</span>&nbsp;Methods</b>
+    <ul>
+      <li><b>IESDS:</b> remove a strictly dominated strategy, then look again in the smaller matrix. The order does not matter for strict dominance (it can for weak). One cell left ⟹ dominance solvable.</li>
+      <li><b>Mixed Nash (indifference):</b> choose <b>player 1's p</b> so that <b>player 2</b> is indifferent between its actions, and vice versa. 2×2: U₂(left) = U₂(right) gives p.</li>
+      <li>Every finite game has at least one Nash equilibrium, possibly mixed.</li>
+    </ul>
+  </div>
+  <div class="boks">
+    <b>Prisoner's dilemma and repeated games</b>
+    <ul>
+      <li>Testify is dominant for both; (testify, testify) is the Nash equilibrium but <b>not Pareto optimal</b>.</li>
+      <li><b>Known finite number of rounds:</b> backward induction gives defect in every round.</li>
+      <li><b>Unknown or infinite:</b> cooperation can be an equilibrium: <b>tit-for-tat</b> (copy the opponent's last move), <b>grim trigger</b> (cooperate until the opponent defects once).</li>
+      <li>Discount δ: grim trigger is stable when <b>δ ≥ (T − R)/(T − P)</b>, T = temptation, R = reward, P = punishment. L10 numbers give δ ≥ 1/5.</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<!-- ======================= 6. PROPOSITIONAL LOGIC ======================= -->
+<section class="tema t3">
+<h2>6. Propositional logic <span class="s">★</span> <small>L5, L13, A4 · AIMA 7</small></h2>
+<table>
+  <colgroup><col style="width:13%"><col style="width:14%"><col style="width:17%"><col style="width:33%"><col style="width:23%"></colgroup>
+  <tr><th>Method</th><th>Time</th><th>Sound / complete</th><th>How it works</th><th>Pitfalls</th></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;Truth table<span>TT-ENTAILS, model checking</span></td><td class="k">O(2<sup>n</sup>), space O(n)</td><td>sound and complete</td><td>All 2<sup>n</sup> models. KB ⊨ α if α is true in <b>every</b> row where KB is true.</td><td>F ⇒ anything is T. Rows where KB is false do not matter.</td></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;Resolution<span>proof by refutation</span></td><td>exponential worst</td><td>sound, <b>refutation-complete</b></td><td>CNF of KB ∧ ¬α. Resolve pairs with complementary literals: (A ∨ B), (¬A ∨ C) ⟹ (B ∨ C). Empty clause □ ⟹ KB ⊨ α.</td><td>Remove <b>one</b> complementary pair per step. Factoring: duplicate literals once. Unit clauses first.</td></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;Forward chaining</td><td class="k">linear in KB size</td><td>sound and complete for <b>definite clauses</b></td><td>Data-driven: count unknown premises per rule; at 0, add the conclusion to the agenda; stop when q is derived.</td><td>Only Horn / definite clauses. Uses Modus Ponens.</td></tr>
+  <tr><td class="n">Backward chaining</td><td>often much less than linear</td><td>sound and complete for definite clauses</td><td>Goal-driven: to prove q, find rules concluding q and prove their premises recursively.</td><td>Skip a goal already on the stack (loop check).</td></tr>
+  <tr><td class="n">DPLL</td><td>exponential worst</td><td><b>complete</b> SAT solver</td><td>Backtracking over partial models with <b>early termination</b>, <b>pure symbols</b> (same sign everywhere: make that <i>literal</i> true, so a pure ¬B gives B = false) and <b>unit clauses</b> (one literal left: forced).</td><td>Can prove unsatisfiable, so it can prove entailment.</td></tr>
+  <tr><td class="n">WalkSAT</td><td></td><td><b>not complete</b></td><td>Pick a random false clause; with probability p flip a random symbol in it, else the symbol that satisfies the most clauses.</td><td>Failure proves nothing. Like min-conflicts.</td></tr>
+</table>
+<div class="g3">
+  <div class="boks">
+    <b>Semantics</b>
+    <ul>
+      <li><b>Model:</b> an assignment of T/F to every symbol. <b>α ⊨ β</b> ⟺ M(α) ⊆ M(β).</li>
+      <li><b>Valid:</b> true in all models. <b>Satisfiable:</b> in some. <b>Unsatisfiable:</b> in none.</li>
+      <li><b>Deduction theorem:</b> α ⊨ β ⟺ α ⇒ β is valid. <b>Refutation:</b> α ⊨ β ⟺ α ∧ ¬β is unsatisfiable.</li>
+      <li><b>⇒ vs ⊨:</b> ⇒ is a connective inside a sentence; ⊨ is a claim about all models.</li>
+      <li><b>Sound:</b> derives only entailed sentences. <b>Complete:</b> derives all of them. <b>Monotonic:</b> adding sentences never removes conclusions.</li>
+      <li>Precedence: ¬, ∧, ∨, ⇒, ⇔.</li>
+    </ul>
+  </div>
+  <div class="boks">
+    <b>Inference rules and equivalences</b> (the 2025 exam had a formula sheet with the equivalences)
+    <ul>
+      <li><b>Modus Ponens:</b> α ⇒ β, α ⊢ β. <b>Modus Tollens:</b> α ⇒ β, ¬β ⊢ ¬α. <b>And-Elimination:</b> α ∧ β ⊢ α.</li>
+      <li><b>Unit resolution / disjunctive syllogism:</b> α ∨ β, ¬α ⊢ β.</li>
+      <li>α ⇒ β ≡ ¬α ∨ β ≡ ¬β ⇒ ¬α (contraposition). α ⇔ β ≡ (α ⇒ β) ∧ (β ⇒ α).</li>
+      <li>De Morgan: ¬(α ∧ β) ≡ ¬α ∨ ¬β; ¬(α ∨ β) ≡ ¬α ∧ ¬β. Distributivity both ways.</li>
+      <li>Proof: number each line, give the rule and the lines used.</li>
+    </ul>
+  </div>
+  <div class="boks">
+    <b><span class="s">★</span>&nbsp;CNF and Horn</b>
+    <ol>
+      <li>Eliminate ⇔: α ⇔ β → (α ⇒ β) ∧ (β ⇒ α).</li>
+      <li>Eliminate ⇒: α ⇒ β → ¬α ∨ β.</li>
+      <li>Move ¬ inwards (De Morgan, ¬¬α = α).</li>
+      <li>Distribute ∨ over ∧: α ∨ (β ∧ γ) → (α ∨ β) ∧ (α ∨ γ).</li>
+    </ol>
+    <p><b>Horn clause:</b> at most one positive literal. <b>Definite:</b> exactly one (a rule A ∧ B ⇒ C, or a fact). <b>Goal clause:</b> none. P ∨ Q is not Horn.</p>
+    <p><b>Puzzles:</b> "exactly one" = at least one ∧ at most one (pairwise ¬A ∨ ¬B).</p>
+  </div>
+</div>
+</section>
+
+<!-- ======================= 7. FOL ======================= -->
+<section class="tema t8">
+<h2>7. First-order logic and inference <span class="s">★</span> <small>L6, L7, L13, A4 · AIMA 8-9</small></h2>
+<div class="g3">
+  <div class="boks">
+    <b><span class="s">★</span>&nbsp;Translating English</b>
+    <ul>
+      <li><b>∀ with ⇒:</b> ∀x Student(x) ⇒ Knows(x, Math). <b>∃ with ∧:</b> ∃x Student(x) ∧ Knows(x, Math).</li>
+      <li>∃ with ⇒ is true as soon as something is not a student; ∀ with ∧ says everything is a student.</li>
+      <li><b>Order:</b> ∀x ∃y Loves(x, y) (everyone loves someone) ≠ ∃y ∀x Loves(x, y) (one person loved by all).</li>
+      <li>"Cats and dogs are allowed": ∀x (Cat(x) ∨ Dog(x)) ⇒ Allowed(x).</li>
+      <li>At least two: ∃x, y P(x) ∧ P(y) ∧ ¬(x = y). Exactly one: ∃x P(x) ∧ ∀y (P(y) ⇒ y = x).</li>
+      <li>¬∀x P ≡ ∃x ¬P, ¬∃x P ≡ ∀x ¬P.</li>
+      <li>Definitions: ∀x, y Sibling(x, y) ⇔ ¬(x = y) ∧ ∃p Parent(p, x) ∧ Parent(p, y).</li>
+    </ul>
+  </div>
+  <div class="boks">
+    <b><span class="s">★</span>&nbsp;FOL → CNF (L7: seven named steps)</b>
+    <ol>
+      <li>Eliminate ⇔.</li>
+      <li>Eliminate ⇒.</li>
+      <li>Move ¬ inwards (also through quantifiers, flipping them).</li>
+      <li>Standardize variables: each quantifier its own name.</li>
+      <li><b>Skolemize:</b> ∃y inside ∀x … becomes <b>F(x)</b> (Skolem function of the enclosing ∀ variables); ∃ with no ∀ outside becomes a new <b>constant</b>.</li>
+      <li>Drop ∀.</li>
+      <li>Distribute ∨ over ∧.</li>
+    </ol>
+    <p>∀x [∃y Loves(y, x)] → Loves(F(x), x), not Loves(A, x).</p>
+  </div>
+  <div class="boks">
+    <b>Language and models</b>
+    <ul>
+      <li>Term = object (constant, variable, function term Mother(x)). Predicate = true/false. Functions are total.</li>
+      <li><b>Database semantics:</b> unique names, closed world, domain closure. Finite number of models: 2<sup>(n<sup>k</sup>)</sup> per k-ary predicate over n objects.</li>
+      <li><b>Standard semantics:</b> names can share objects, objects can be unnamed: unboundedly many models.</li>
+      <li>FOL adds to PL: objects, relations, functions, variables, ∀ ∃, equality.</li>
+    </ul>
+  </div>
+</div>
+<table>
+  <colgroup><col style="width:14%"><col style="width:46%"><col style="width:40%"></colgroup>
+  <tr><th>Inference</th><th>How it works</th><th>Properties, pitfalls</th></tr>
+  <tr><td class="n">UI and EI</td><td><b>Universal instantiation:</b> from ∀x α, any ground term. <b>Existential instantiation:</b> from ∃x α, one <b>new</b> constant (Skolem constant), used once.</td><td>Propositionalization: instantiate everything, then use PL inference. Infinite with function symbols.</td></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;Unification<span>MGU</span></td><td>UNIFY(p, q) = θ with SUBST(θ, p) = SUBST(θ, q). The <b>most general unifier</b> binds as little as possible. Standardize apart first (rename variables in each clause).</td><td><b>Occur check:</b> x cannot unify with F(x). Two different constants never unify. UNIFY(Knows(John, x), Knows(y, Mother(y))) = {y/John, x/Mother(John)}.</td></tr>
+  <tr><td class="n">Generalized Modus Ponens</td><td>p₁′, …, pₙ′, (p₁ ∧ … ∧ pₙ ⇒ q) ⊢ SUBST(θ, q), where SUBST(θ, pᵢ′) = SUBST(θ, pᵢ) for all i.</td><td>Sound. Used by FOL forward and backward chaining on definite clauses (complete for them).</td></tr>
+  <tr><td class="n">Forward / backward chaining</td><td>As in PL, with unification. FC: fire rules until no new facts or q appears. BC: depth-first proof of the goal, composing substitutions (Prolog).</td><td>FC terminates for Datalog (no functions). In general FOL entailment is <b>semidecidable</b>: a proof is found if KB ⊨ α, but the search may run forever if not.</td></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;Resolution</td><td>CNF of KB ∧ ¬α, number the clauses, resolve two clauses whose literals unify with opposite sign, apply θ to the rest, until □.</td><td>Sound and refutation-complete. Show the pair, θ and the resolvent in each step. Answer extraction: the bindings tell who/what.</td></tr>
+</table>
+</section>
+
+<!-- ======================= 8. PLANNING ======================= -->
+<section class="tema t9">
+<h2>8. Planning <span class="s">★</span> <small>L11 · AIMA 11 (not POP, GraphPlan, SATPlan)</small></h2>
+<div class="g3">
+  <div class="boks">
+    <b>Classical planning in PDDL</b>
+    <ul>
+      <li>State = conjunction of ground fluents (closed world). Goal = conjunction of literals.</li>
+      <li><b>Action schema:</b> Action(Fly(p, from, to), PRECOND: At(p, from) ∧ Plane(p) ∧ Airport(from) ∧ Airport(to), EFFECT: ¬At(p, from) ∧ At(p, to)).</li>
+      <li><b>RESULT(s, a) = (s − DEL(a)) ∪ ADD(a)</b>. a is applicable if s ⊨ PRECOND(a).</li>
+      <li>Not allowed in a state: variables, negation (¬Poor), function symbols. Effects are conjunctions of literals, no ∨.</li>
+    </ul>
+  </div>
+  <div class="boks">
+    <b><span class="s">★</span>&nbsp;Search directions</b>
+    <ul>
+      <li><b>Forward (progression):</b> from the initial state over applicable actions. Large branching, needs a good heuristic.</li>
+      <li><b>Backward (regression):</b> from the goal over <b>relevant</b> actions: achieve a goal literal and undo none. <b>g′ = (g − ADD(a)) ∪ PRECOND(a)</b> (L11 with negative literals: POS and NEG handled separately).</li>
+      <li><b>Heuristics</b> (relaxations): <b>ignore preconditions</b> (≈ number of unsatisfied goals), <b>ignore delete lists</b> (no action undoes progress). Both admissible for the optimal relaxed plan, which is NP-hard to find exactly; hill climbing finds an approximate one.</li>
+    </ul>
+  </div>
+  <div class="boks">
+    <b>Hierarchical and real-world planning</b>
+    <ul>
+      <li><b>HLA:</b> high-level action with one or more <b>refinements</b> into lower-level steps; implementation = a sequence of primitive actions.</li>
+      <li><b>Sensorless:</b> no percepts, plan over belief states. <b>Contingent:</b> branches on percepts. <b>Online / replanning:</b> monitor and replan.</li>
+      <li>Monitoring: <b>action</b> (preconditions still hold?), <b>plan</b> (does the rest still work?), <b>goal</b> (is there a better goal?).</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<!-- ======================= 9. AGENTS, NLP, KR, ETHICS ======================= -->
+<section class="tema t1">
+<h2>9. Agents and NLP <small>L1, L9 · AIMA 1-2, 24</small></h2>
+<div class="g2">
+  <div class="boks">
+    <b><span class="s">★</span>&nbsp;Agents</b> (L1)
+    <ul>
+      <li><b>Rational agent:</b> chooses the action that maximizes <b>expected</b> performance given the percepts so far and its knowledge. Rational ≠ omniscient.</li>
+      <li><b>PEAS:</b> Performance measure, Environment, Actuators, Sensors.</li>
+      <li><b>Environment:</b> fully / partially observable, single / multi-agent, deterministic / nondeterministic (outcomes listed, no probabilities) / stochastic (with probabilities), episodic / sequential, static / dynamic (semidynamic), discrete / continuous, known / unknown. Justify each with the example.</li>
+      <li><b>Agent types:</b> simple reflex (current percept, condition-action rules), model-based reflex (internal state: transition and sensor model), goal-based, utility-based, learning agent (critic, learning element, performance element, problem generator).</li>
+      <li><span class="u">‡</span>&nbsp;<b>Representations:</b> atomic (black box), factored (variables with values), structured (objects and relations).</li>
+    </ul>
+  </div>
+  <div class="boks">
+    <b><span class="s">★</span>&nbsp;NLP</b> (L9)
+    <ul>
+      <li><b>n-gram model:</b> Markov assumption, P(w<sub>i</sub> | w<sub>i−1</sub>) = c(w<sub>i−1</sub> w<sub>i</sub>) / c(w<sub>i−1</sub>).</li>
+      <li><b>Smoothing:</b> add-one (Laplace) (c + 1)/(N + V) for unigrams, (c(w<sub>i−1</sub>w<sub>i</sub>) + 1)/(c(w<sub>i−1</sub>) + V) for bigrams; &lt;UNK&gt; for unseen words; backoff; linear interpolation.</li>
+      <li><b>PCFG:</b> P(tree) = product of the rule probabilities. <b>CYK</b> parsing O(n³m) (n words, m nonterminals), bottom-up. Top-down starts from S; bottom-up from the words.</li>
+      <li>POS tagging with an HMM (Viterbi). Precision = TP/(TP + FP), recall = TP/(TP + FN), F1 = 2PR/(P + R).</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<!-- ======================= 10. KR, ETHICS, EXAM ======================= -->
+<div class="g2 ny">
+<div>
+<section class="tema t1" style="margin-top:0">
+<h2>10. Knowledge representation and ethics <span class="s">★</span> <small>L12 · AIMA 10, 28</small></h2>
+  <div class="boks">
+    <b><span class="s">★</span>&nbsp;Knowledge representation</b> (L12)
+    <ul>
+      <li><b>Ontology</b>; upper ontology = general framework of concepts. Categories: Member(x, C), Subset(C₁, C₂), <b>inheritance</b> of properties.</li>
+      <li><b>Disjoint</b> (no shared members), <b>exhaustive decomposition</b> (covers the parent), <b>partition</b> (both).</li>
+      <li><b>Semantic networks:</b> main inference = <b>inheritance</b> along subset links; n-ary facts by reification. <b>Description logics:</b> subsumption and classification.</li>
+      <li>Event calculus: fluents, Happens, Initiates, Terminates, T(f, t₁, t₂).</li>
+    </ul>
+  </div>
+  <div style="height:5pt"></div>
+  <div class="boks">
+    <b><span class="s">★</span>&nbsp;Ethics and philosophy</b> (L12)
+    <ul>
+      <li><b>Weak AI:</b> machines act as if intelligent. <b>Strong AI:</b> they actually think. Turing test; Chinese room; objections: disability, informality, mathematical (Gödel).</li>
+      <li><b>Fairness:</b> individual (similar individuals treated similarly) vs group: demographic parity, equal opportunity, calibration (cannot all hold at once, COMPAS). Removing the sensitive attribute is not enough.</li>
+      <li><b>Privacy:</b> de-identification ≠ anonymity; k-anonymity, differential privacy, federated learning. Also LAWS, trust and transparency, value alignment (King Midas).</li>
+      <li>5-point essay: concept → example → counter-argument.</li>
+    </ul>
+  </div>
+</section>
+<section class="tema t7">
+<h2>Which algorithm when</h2>
+<table>
+  <tr><th>Situation</th><th>Use</th><th>Why</th></tr>
+  <tr><td>All actions cost the same, shallow solution</td><td>BFS</td><td>optimal, stops at generation</td></tr>
+  <tr><td>Different action costs, no heuristic</td><td>UCS</td><td>optimal with costs ≥ ε</td></tr>
+  <tr><td>Large space, unknown depth, little memory</td><td>IDS</td><td>complete, O(bd) memory</td></tr>
+  <tr><td>Good admissible heuristic, optimal path needed</td><td>A*</td><td>optimal, fewest nodes for its h</td></tr>
+  <tr><td>Fast, good enough, not optimal</td><td>greedy or weighted A*</td><td>follows h</td></tr>
+  <tr><td>Only the final state matters (8-queens, optimization)</td><td>hill climbing, SA, GA</td><td>no path, little memory</td></tr>
+  <tr><td>Nondeterministic outcomes</td><td>AND-OR search</td><td>conditional plan</td></tr>
+  <tr><td>No percepts</td><td>belief-state (sensorless) search</td><td>set of possible states</td></tr>
+  <tr><td>Variables with domains and constraints</td><td>backtracking + MRV/LCV + FC or MAC</td><td>prunes early</td></tr>
+  <tr><td>Large CSP with a near-solution start</td><td>min-conflicts</td><td>local search</td></tr>
+  <tr><td>Two-player zero-sum, full tree</td><td>minimax with α-β</td><td>same value, fewer nodes</td></tr>
+  <tr><td>Dice or chance</td><td>expectiminimax</td><td>weighted average at chance nodes</td></tr>
+  <tr><td>Huge b, hard to write EVAL</td><td>MCTS</td><td>averages playouts</td></tr>
+  <tr><td>KB ⊨ α with few symbols</td><td>truth table</td><td>2<sup>n</sup> rows</td></tr>
+  <tr><td>Only Horn clauses</td><td>forward / backward chaining</td><td>linear time</td></tr>
+  <tr><td>General PL or FOL entailment</td><td>resolution refutation</td><td>refutation-complete</td></tr>
+  <tr><td>Find a model (satisfiability)</td><td>DPLL (complete), WalkSAT (fast)</td><td>SAT solvers</td></tr>
+  <tr><td>Plan with action schemas</td><td>forward search + relaxed heuristic</td><td>PDDL</td></tr>
+</table>
+</section>
+</div>
+<div>
+<section class="tema t7" style="margin-top:0">
+<h2>Classic pitfalls from the official solutions</h2>
+<div class="boks">
+<ul>
+  <li><b>BFS</b> tests the goal when generated; <b>UCS and A*</b> when expanded. The path cost of BFS need not be optimal.</li>
+  <li><b>Tie-break</b> alphabetically unless stated. Write the frontier at every step.</li>
+  <li><b>DFS</b> pushes children in reverse so the first alphabetically is expanded first; tree-like DFS can loop.</li>
+  <li><b>Admissible ≠ consistent.</b> Check consistency on every edge, both directions if undirected, and h(goal) = 0.</li>
+  <li><b>Simulated annealing:</b> P = e<sup>ΔE/T</sup> with ΔE &lt; 0 for a worse move, so P &lt; 1.</li>
+  <li><b>AC-3:</b> each constraint gives two arcs; after D(X) changes, re-add Z → X for all neighbours Z except Y.</li>
+  <li><b>Min-conflicts</b> picks the variable at random, the value greedily.</li>
+  <li><b>α-β:</b> prune when α ≥ β; justify every prune with the values. Root value equals minimax.</li>
+  <li><b>Mixed Nash:</b> player 1's probability makes <b>player 2</b> indifferent.</li>
+  <li><b>Nash vs Pareto:</b> the prisoner's dilemma equilibrium is not Pareto optimal.</li>
+  <li><b>P ⇒ Q</b> is true when P is false. Entailment only looks at rows where KB is true.</li>
+  <li><b>Proofs:</b> name the rule in every step (Modus Tollens, De Morgan …).</li>
+  <li><b>FOL:</b> ∀ with ⇒, ∃ with ∧; "and" in a group is ∨ in the premise.</li>
+  <li><b>Skolem function</b> F(x) when ∃ is inside ∀, a constant only when it is not. Standardize apart before resolving.</li>
+  <li><b>Resolution:</b> show the pair, θ and the resolvent; end with □. Negate the goal first.</li>
+  <li><b>Regression:</b> only relevant actions; g′ = (g − ADD(a)) ∪ PRECOND(a).</li>
+  <li><b>Tree-structured CSP, POP, GraphPlan, SATPlan</b> are outside the 2026 syllabus.</li>
+  <li><span class="u">‡</span>&nbsp;<b>Summary slides 28.11</b> put 2.4.7, 3.4.5-3.4.6, 3.5.3-3.5.6 and 3.6 “not in the exam”; Canvas and L3 disagree, so know them briefly.</li>
+</ul>
+</div>
+<h3>Exam history 2015-2025 (10 exams; 2019 and ordinary 2020 not counted)</h3>
+<table>
+  <tr><th>Topic</th><th>Exams</th><th>Typical task</th></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;Search traces (BFS, DFS, UCS, greedy, A*)</td><td>10/10</td><td>expansion order, path, cost; frontier per step</td></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;CSP (model, AC-3, backtracking, FC)</td><td>10/10</td><td>AC-3 table, MRV/LCV order, domains</td></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;FOL inference (CNF, Skolem, unification, resolution)</td><td>10/10</td><td>resolution refutation with θ (2025: 20 p resolution + 5 p GMP)</td></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;Heuristics (admissible, consistent, dominance)</td><td>9/10</td><td>check h node by node and edge by edge</td></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;Propositional logic</td><td>9/10</td><td>truth table, CNF, proof with named rules</td></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;Agents and environments</td><td>9/10</td><td>PEAS, environment properties</td></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;Planning</td><td>9/10</td><td>PDDL schemas, one regression step</td></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;Minimax and α-β</td><td>7/10</td><td>values, pruned nodes with α/β</td></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;Game theory</td><td>7/10</td><td>dominance, IESDS, Nash, mixed p</td></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;Local search (HC, SA, GA)</td><td>7/10</td><td>multiple choice, short answer</td></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;FOL translation</td><td>6/10</td><td>English → FOL</td></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;NLP</td><td>5/10</td><td>smoothing, parsing, F1</td></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;Knowledge representation</td><td>5/10</td><td>semantic nets, ontology</td></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;Ethics</td><td>4/10</td><td>short essay, fairness</td></tr>
+  <tr><td class="n"><span class="s">★</span>&nbsp;Expectiminimax / chance</td><td>4/10</td><td>chance node values</td></tr>
+  <tr><td class="n">Belief states, AND-OR</td><td>2/10</td><td>predict the belief state</td></tr>
+</table>
+<p class="merk">2026 format = 2025 (announcement 17.11): 20 % multiple choice; in 2025 the rest was 65 % calculation and tracing and 15 % short essays; the PL equivalence rules are on a formula sheet, quantifier rules and Skolemization are not.</p>
+</section>
+</div>
+</div>
+
+</body>
+</html>
