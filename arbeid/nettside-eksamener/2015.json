@@ -4,7 +4,7 @@
  "tittel": "Ordinær eksamen",
  "kilde": "../materiale/Files/Previous%20exams/2015Q.docx",
  "om": "Norwegian University of Science and Technology<br>\nDepartment of Computer and Information Science\n\nFaglig kontakt under eksamen: Pinar Øzturk\n\n## Introduksjon til Kunstig Intelligens (TDT4136)\n\n30th November 2015 Tid: 09:00 – 13:00\n\nLanguage: English-Bokmål-Nynorsk\n\n**Aid - Tillatte hjelpemidler:**<br>\nNo printed or hand written material is allowed. Simple calculator is allowed. Ingen trykte eller håndskrevne hjelpemidler tillatt. Bestemt, enkel kalkulator tillatt.\n\nIf you think some necessary information is missing from a question please explain what assumptions you find it necessary to make.\n\n---\n\n*Poengene står ved hver oppgave og er til sammen 100. Oppgave 5 (GraphPlan) er ikke pensum i 2026. Fasiten bygger på løsningsforslaget (`2015Q&A.docx`).*",
- "intro": "Etter «Lever» kan sant/usant i oppgave 1, flervalgene i oppgave 2 og 6, søket i oppgave 7 og minimax-verdiene og kuttene i oppgave 8 sjekkes med Sjekk. Grafen i oppgave 7 og treet i oppgave 8 kan åpnes i tegneverktøyet.",
+ "intro": "Som på eksamen har hver oppgave én svarboks under hele oppgaveteksten. Etter «Lever» kan sant/usant i oppgave 1 sjekkes med Sjekk, og grafen i oppgave 7 og treet i oppgave 8 kan åpnes i tegneverktøyet.",
  "fasit": "**Poengfordeling:** oppgave 1: 20, 2: 15, 3: 15, 4: 10 (a 4, b 2, c 4 etter rettelsen på eksamen), 5: 10, 6: 10, 7: 10, 8: 10. Til sammen 100.\n\nLøsningsforslaget har ingen samlet sensorveiledning. Fasiten står under hver oppgave.",
  "tasks": [
   {

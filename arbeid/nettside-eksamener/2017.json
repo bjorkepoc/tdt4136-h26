@@ -4,7 +4,7 @@
  "tittel": "Ordinær eksamen",
  "kilde": "../materiale/Files/Previous%20exams/2017Q.docx",
  "om": "**Norwegian University of Science and Technology**<br>\nDepartment of Computer and Information Science\n\nNOTE: All the answers need to be written down into answer sheets, not into the question sheet.\n\n---\n\n*Originalfila har ikke mer forside enn dette: tid, hjelpemidler og totalpoeng står ikke. Poengene står i hver oppgave og blir til sammen 100. Fasiten bygger på løsningsforslaget (`2017Q&A.docx`).*",
- "intro": "Etter «Lever» kan det som har ett objektivt svar, sjekkes med Sjekk: flervalg og True/False i oppgave 4–7, MRV, degree og min-conflicts i oppgave 1, beste trekk og kuttene i oppgave 3 og løsningsstiene i oppgave 4. Grafene i oppgave 1 og 4 og treet i oppgave 3 kan åpnes i tegneverktøyet.",
+ "intro": "Som på eksamen har hver oppgave én svarboks under hele oppgaveteksten. Etter «Lever» kan True/False i oppgave 6 sjekkes med Sjekk, og grafene i oppgave 1 og 4 og treet i oppgave 3 kan åpnes i tegneverktøyet.",
  "fasit": "**Fasit og poeng for eksamen 2017.** Svarene og poengfordelingen er fra løsningsforslaget (`2017Q&A.docx`). Utregningene er kontrollert med algoritmene i `nettside-algo/`.\n\n| Oppgave | 1 | 2 | 3 | 4 | 5 | 6 | 7 | Sum |\n|---|---|---|---|---|---|---|---|---|\n| Tema | CSP | Resolution | Minimax og alpha-beta | A\\* | Logikk | Sant/usant | Planlegging og NLP | |\n| Poeng | 10 | 10 | 10 | 15 | 15 | 20 | 20 | 100 |\n\nOppgave 4–7 gir −1 for hvert galt svar, men summen per oppgave blir ikke negativ. Fasiten står under hver oppgave.",
  "tasks": [
   {

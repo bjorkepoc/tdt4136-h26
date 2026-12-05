@@ -4,7 +4,7 @@
  "tittel": "Ordinær eksamen",
  "kilde": "../materiale/Files/Previous%20exams/2021Q.docx",
  "om": "**QUESTIONS**\n\n---\n\n*Originalfila har ingen forside: tid og hjelpemidler står ikke. Poengene står ved hver oppgave og er til sammen 100. Fasiten bygger på løsningsforslaget (`2021A.docx`).*",
- "intro": "Etter «Lever» kan ja/nei-spørsmålene i logikken, rekkefølgene og løsningene i søket (oppgave 2), løsningen av CSP-en (oppgave 3), rotverdien og kuttene i oppgave 5 og svaret i oppgave 6.1 sjekkes med Sjekk. Grafen i oppgave 2 og treet i oppgave 5 kan åpnes i tegneverktøyet.",
+ "intro": "Som på eksamen har hver oppgave én svarboks under hele oppgaveteksten. Etter «Lever» vises fasiten under hver oppgave, og grafen i oppgave 2 og treet i oppgave 5 kan åpnes i tegneverktøyet.",
  "tasks": [
   {
    "t": "Oppgave 1 (25 p): Logic",
