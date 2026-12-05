@@ -43,7 +43,7 @@ Alle 294 seksjonene i kap. 1–11, 17.2, 24, 25 og 28 er gått gjennom:
 **Funnene som betyr mest:**
 
 - Forelesningenes egne «Reading and exam scope»-slides stemmer med Canvas for kap. 11 (L11) og kap. 24 (L9).
-- For kap. 10 og 28 er L12 og Canvas uenige: L12 sier «§10.2» og «§28.3 (the whole chapter)», mens Canvas tar ut **10.2.3, 28.3.5 og 28.3.6**. Ingen av de tre ble forelest.
+- For kap. 10 og 28 er L12 og Canvas uenige: L12 sier «§10.2» og «§28.3 (the whole chapter)», mens Canvas tar ut **10.2.3, 28.3.5 og 28.3.6**. Ingen av de tre ble forelest. Den rettede oppsummeringen 30.11 tar dem også ut, så de er **UT**.
 - L11 sier «Backup slides at the end: self-study, also in scope», men PDF-en har ingen backup-slides. Det er samme fil som på Canvas.
 - **Kap. 25:** Stjernen i «24-25\*» har ingen fotnote noe sted på Canvas. Ingen forelesning sier hvilke seksjoner i kap. 25 som er pensum. L9 peker bare til 25.1 og til transformers.
 - **Spillteori:** Lecture Schedule sier for L10 «Not in book, a chapter from another book- see syllabus». Slidene viser bare til «the book», altså AIMA, og Syllabus nevner bare AIMA 17.2.1–17.2.3. Pensum er derfor L10-slidene pluss 17.2.1–17.2.3.
@@ -354,7 +354,7 @@ Dato og foreleser er hentet fra Canvas Lecture Schedule. Avsnitt 3 viser hvilke 
 | 10.2 | Categories and Objects | IN | L12 | Kategorier, reifikasjon, taksonomi, Disjoint / ExhaustiveDecomposition / Partition |
 | 10.2.1 | Physical composition | IN | L12 | PartOf, Biped-aksiomet |
 | 10.2.2 | Measurements | IN | L12 | Measures; natural kinds / Typical(Tomatoes) (på slide merket 10.5.2) |
-| 10.2.3 | Objects: Things and stuff | **UT** ⚠ | — | UT etter Canvas; L12 sier «§10.2» uten unntak. Ikke forelest |
+| 10.2.3 | Objects: Things and stuff | **UT** | — | UT etter Canvas og den rettede oppsummeringen 30.11; L12 sier «§10.2» uten unntak. Ikke forelest |
 | 10.3 | Events | IN | L12 | Event calculus, persistensaksiom |
 | 10.3.1 | Time | IN | L12 | Allens intervallrelasjoner (Fig. 10.2) |
 | 10.3.2 | Fluents and objects | IN | — **kun bok** | Fluents and objects |
@@ -468,8 +468,8 @@ Dato og foreleser er hentet fra Canvas Lecture Schedule. Avsnitt 3 viser hvilke 
 | 28.3.2 | Surveillance, security, and privacy | IN | L12 | k-anonymity, differential privacy, federated learning |
 | 28.3.3 | Fairness and bias | IN | L12 | Fairness-kriterier, COMPAS |
 | 28.3.4 | Trust and transparency | IN | L12 | Verification vs validation, XAI |
-| 28.3.5 | The future of work | **UT** ⚠ | — | UT etter Canvas; L12 sier «§28.3 (the whole chapter)». Ikke forelest |
-| 28.3.6 | Robot rights | **UT** ⚠ | — | UT etter Canvas; L12 sier «§28.3 (the whole chapter)». Ikke forelest |
+| 28.3.5 | The future of work | **UT** | — | UT etter Canvas og den rettede oppsummeringen 30.11; L12 sier «§28.3 (the whole chapter)». Ikke forelest |
+| 28.3.6 | Robot rights | **UT** | — | UT etter Canvas og den rettede oppsummeringen 30.11; L12 sier «§28.3 (the whole chapter)». Ikke forelest |
 | 28.3.7 | AI Safety | IN | L12 | AI safety, value alignment, inverse RL, assistance games |
 
 ---
@@ -649,8 +649,8 @@ Disse gjelder bare øvingene, ikke eksamen:
 
 | # | Hva | Kildene sier | Ble det forelest? | Hva du bør gjøre |
 |---|---|---|---|---|
-| 1 | **10.2.3 Objects: Things and stuff** | Canvas: UT. L12 s. 37: «§10.2» uten unntak | Nei | Les den raskt (kort seksjon). Billig forsikring |
-| 2 | **28.3.5 The future of work, 28.3.6 Robot rights** | Canvas: UT. L12 s. 37: «§28.3 (the whole chapter)» | Nei | Les dem raskt, de er korte og lette. Avklar gjerne i Canvas-forumet |
+| 1 | **10.2.3 Objects: Things and stuff** | Canvas: UT. L12 s. 37: «§10.2» uten unntak | Nei | Avklart 30.11: UT (den rettede oppsummeringen tar den ut). Hopp over |
+| 2 | **28.3.5 The future of work, 28.3.6 Robot rights** | Canvas: UT. L12 s. 37: «§28.3 (the whole chapter)» | Nei | Avklart 30.11: UT (den rettede oppsummeringen tar dem ut). Hopp over |
 | 3 | **Kap. 25** | Canvas: «Sections from Chapter 24-25\*», uten fotnote. L9: bare pekere til 25.1 og transformers | Nei, bare nevnt | Kunne 25.1 (word embeddings) og hovedideen bak RNN, seq2seq, attention og transformer på oversiktsnivå. Avklar gjerne |
 | 4 | **L11 backup-slides** | L11 s. 45: «Backup slides at the end: self-study, also in scope.» PDF-en slutter på s. 46 med «Questions?». Slide 45 mangler også | – | Innholdet er ukjent. Les hele kap. 11 unntatt de ekskluderte seksjonene, så er du dekket |
 | 5 | **Spillteori, «another book»** | Lecture Schedule: «Not in book, a chapter from another book- see syllabus». L10 viser bare til «the book» (AIMA), og Syllabus lister bare AIMA 17.2.1–17.2.3 | L10, L13 | Pensum er L10-slidene og 17.2.1–17.2.3. Ingen annen bok er oppgitt noe sted |

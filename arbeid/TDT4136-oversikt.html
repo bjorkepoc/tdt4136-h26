@@ -49,7 +49,7 @@ b.v { color: var(--c); }
 
 <header>
   <h1>TDT4136 Introduction to Artificial Intelligence: overview</h1>
-  <p>b = branching factor, d = depth of the shallowest goal, m = maximum depth, C* = optimal cost, ε = smallest action cost. Complete = finds a solution when one exists; optimal = finds the cheapest. <span class="s">★</span>&nbsp;= asked in at least 3 of the 10 exams 2015-2025 (2019 and ordinary 2020 not counted). L = lecture, AIMA = book (Global Edition). <span class="u">‡</span>&nbsp;= the summary slides of 28.11 (L13b) list it as “not in the exam”, but Canvas has it in the syllabus and L3 taught it: know it briefly.</p>
+  <p>b = branching factor, d = depth of the shallowest goal, m = maximum depth, C* = optimal cost, ε = smallest action cost. Complete = finds a solution when one exists; optimal = finds the cheapest. <span class="s">★</span>&nbsp;= asked in at least 3 of the 10 exams 2015-2025 (2019 and ordinary 2020 not counted). L = lecture, AIMA = book (Global Edition).</p>
 </header>
 
 <!-- ======================= 1. SEARCH ======================= -->
@@ -63,11 +63,11 @@ b.v { color: var(--c); }
   <tr><td class="n"><span class="s">★</span>&nbsp;DFS<span>depth-first</span></td><td>no (infinite paths, cycles); yes in finite spaces with cycle check</td><td>no</td><td class="k">O(b<sup>m</sup>)</td><td class="k"><b class="v">O(bm)</b></td><td>(late)</td><td><b>LIFO stack</b>. Expands the deepest node. Tree-like: no reached table, only the current path.</td><td>Children pushed in reverse so the first one alphabetically is expanded first. A self-loop first can give an endless loop.</td></tr>
   <tr><td class="n">DLS<span>depth-limited</span></td><td>no, if ℓ &lt; d</td><td>no</td><td class="k">O(b<sup>ℓ</sup>)</td><td class="k">O(bℓ)</td><td></td><td>DFS that treats depth ℓ as leaves. Returns <i>cutoff</i> or <i>failure</i>.</td><td>Cutoff ≠ failure: cutoff means "maybe deeper".</td></tr>
   <tr><td class="n"><span class="s">★</span>&nbsp;IDS<span>iterative deepening</span></td><td>yes, if b finite</td><td>yes, if all costs equal</td><td class="k">O(b<sup>d</sup>)</td><td class="k"><b class="v">O(bd)</b></td><td></td><td>DLS with ℓ = 0, 1, 2, … until a solution is found.</td><td>Repeats the top levels, but the cost is dominated by the last level. Best uninformed choice for a large space with unknown d.</td></tr>
-  <tr><td class="n"><span class="u">‡</span>&nbsp;Bidirectional</td><td>yes, if b finite (both BFS/UCS)</td><td>yes, if costs equal (or UCS)</td><td class="k" colspan="2">O(b<sup>d/2</sup>)</td><td>frontiers meet</td><td>Search forward from the start and backward from the goal.</td><td>Needs reversible actions and one explicit goal state.</td></tr>
+  <tr><td class="n">Bidirectional</td><td>yes, if b finite (both BFS/UCS)</td><td>yes, if costs equal (or UCS)</td><td class="k" colspan="2">O(b<sup>d/2</sup>)</td><td>frontiers meet</td><td>Search forward from the start and backward from the goal.</td><td>Needs reversible actions and one explicit goal state.</td></tr>
   <tr><td class="n"><span class="s">★</span>&nbsp;Greedy best-first</td><td>yes in finite spaces (graph search), not in infinite</td><td>no</td><td class="k" colspan="2">O(|V|) worst; O(bm) with a good h</td><td>late</td><td>Priority queue on <b>f = h</b>, the estimate to the goal.</td><td>Ignores g, so it takes the path that <i>looks</i> closest. Often suboptimal.</td></tr>
   <tr><td class="n"><span class="s">★</span>&nbsp;A*</td><td>yes (b finite, costs ≥ ε &gt; 0)</td><td>yes, h admissible (tree-like) / consistent (graph)</td><td class="k" colspan="2">exponential in the worst case; keeps all nodes in memory</td><td><b>late</b></td><td>Priority queue on <b>f = g + h</b>. Expands all nodes with f &lt; C*, some with f = C*, none with f &gt; C*.</td><td>Inconsistent h in graph search may need to reopen nodes. Tie-break alphabetically unless stated.</td></tr>
-  <tr><td class="n"><span class="u">‡</span>&nbsp;Weighted A*</td><td>yes</td><td>no: cost ≤ W·C*</td><td colspan="2">usually far fewer nodes than A*</td><td>late</td><td><b>f = g + W·h</b>, W &gt; 1. W = 1 gives A*, W → ∞ approaches greedy.</td><td>Bounded suboptimal: trades optimality for speed.</td></tr>
-  <tr><td class="n"><span class="u">‡</span>&nbsp;IDA*, RBFS, SMA*<span>memory-bounded</span></td><td colspan="2">optimal with admissible h (SMA*: if the optimal path fits in memory)</td><td colspan="2">IDA*, RBFS: linear space</td><td></td><td>IDA*: iterative deepening on an f-cutoff. RBFS: remembers the best alternative f. SMA*: drops the worst leaf when memory is full.</td><td>Definition level only.</td></tr>
+  <tr><td class="n">Weighted A*</td><td>yes</td><td>no: cost ≤ W·C*</td><td colspan="2">usually far fewer nodes than A*</td><td>late</td><td><b>f = g + W·h</b>, W &gt; 1. W = 1 gives A*, W → ∞ approaches greedy.</td><td>Bounded suboptimal: trades optimality for speed.</td></tr>
+  <tr><td class="n">IDA*, RBFS, SMA*<span>memory-bounded</span></td><td colspan="2">optimal with admissible h (SMA*: if the optimal path fits in memory)</td><td colspan="2">IDA*, RBFS: linear space</td><td></td><td>IDA*: iterative deepening on an f-cutoff. RBFS: remembers the best alternative f. SMA*: drops the worst leaf when memory is full.</td><td>Definition level only.</td></tr>
 </table>
 <div class="g3">
   <div class="boks">
@@ -76,9 +76,9 @@ b.v { color: var(--c); }
       <li><b>Admissible:</b> h(n) ≤ h*(n), never overestimates the true cost to the goal.</li>
       <li><b>Consistent</b> (monotone): <b>h(n) ≤ c(n, a, n′) + h(n′)</b> for every edge, and h(goal) = 0. Triangle inequality.</li>
       <li><b>Consistent ⟹ admissible</b>, not the other way. With a consistent h, f never decreases along a path, so A* graph search never reopens a node.</li>
-      <li><span class="u">‡</span>&nbsp;<b>Dominance:</b> h₂(n) ≥ h₁(n) for all n, both admissible ⟹ A* with h₂ expands no more nodes. max(h₁, h₂) is admissible and dominates both.</li>
-      <li><span class="u">‡</span>&nbsp;<b>Relaxed problem:</b> remove constraints on the actions. Its optimal cost is an admissible (and consistent) heuristic. 8-puzzle: misplaced tiles h₁, Manhattan distance h₂ ≥ h₁.</li>
-      <li><span class="u">‡</span>&nbsp;<b>Effective branching factor b*:</b> N + 1 = 1 + b* + (b*)² + … + (b*)<sup>d</sup>. Close to 1 is good.</li>
+      <li><b>Dominance:</b> h₂(n) ≥ h₁(n) for all n, both admissible ⟹ A* with h₂ expands no more nodes. max(h₁, h₂) is admissible and dominates both.</li>
+      <li><b>Relaxed problem:</b> remove constraints on the actions. Its optimal cost is an admissible (and consistent) heuristic. 8-puzzle: misplaced tiles h₁, Manhattan distance h₂ ≥ h₁.</li>
+      <li><b>Effective branching factor b*:</b> N + 1 = 1 + b* + (b*)² + … + (b*)<sup>d</sup>. Close to 1 is good.</li>
     </ul>
   </div>
   <div class="boks">
@@ -374,7 +374,7 @@ b.v { color: var(--c); }
       <li><b>PEAS:</b> Performance measure, Environment, Actuators, Sensors.</li>
       <li><b>Environment:</b> fully / partially observable, single / multi-agent, deterministic / nondeterministic (outcomes listed, no probabilities) / stochastic (with probabilities), episodic / sequential, static / dynamic (semidynamic), discrete / continuous, known / unknown. Justify each with the example.</li>
       <li><b>Agent types:</b> simple reflex (current percept, condition-action rules), model-based reflex (internal state: transition and sensor model), goal-based, utility-based, learning agent (critic, learning element, performance element, problem generator).</li>
-      <li><span class="u">‡</span>&nbsp;<b>Representations:</b> atomic (black box), factored (variables with values), structured (objects and relations).</li>
+      <li><b>Representations:</b> atomic (black box), factored (variables with values), structured (objects and relations).</li>
     </ul>
   </div>
   <div class="boks">
@@ -461,7 +461,7 @@ b.v { color: var(--c); }
   <li><b>Resolution:</b> show the pair, θ and the resolvent; end with □. Negate the goal first.</li>
   <li><b>Regression:</b> only relevant actions; g′ = (g − ADD(a)) ∪ PRECOND(a).</li>
   <li><b>Tree-structured CSP, POP, GraphPlan, SATPlan</b> are outside the 2026 syllabus.</li>
-  <li><span class="u">‡</span>&nbsp;<b>Summary slides 28.11</b> put 2.4.7, 3.4.5-3.4.6, 3.5.3-3.5.6 and 3.6 “not in the exam”; Canvas and L3 disagree, so know them briefly.</li>
+  <li><b>Syllabus:</b> all of 3.1-3.6 and 2.4.7 are in the exam (corrected summary slides 30.11); 10.2.3 and 28.3.5-28.3.6 are not.</li>
 </ul>
 </div>
 <h3>Exam history 2015-2025 (10 exams; 2019 and ordinary 2020 not counted)</h3>

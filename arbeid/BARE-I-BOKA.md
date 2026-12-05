@@ -4,7 +4,7 @@ en HTML-kommentar med «prio: A|B|C | ep: E02 | forelest: nei|delvis | eksamen: 
 «**Husk:** …» og pugge-kortene som «- spørsmål :: svar», én linje per kort. Endrer du et spørsmål, starter kortet på nytt.
 Lista over seksjoner kommer fra PENSUMOVERSIKT.md, avsnitt 5. Skrevet med egne ord fra AIMA 4e Global. -->
 
-Her står alt som er pensum i TDT4136 H26, men som ikke ble forelest. Det er 46 seksjoner som aldri ble gjennomgått, og de delene av 25 andre seksjoner som bare står i boka. I tillegg kommer tre seksjoner der Canvas og slidene er uenige (merket «forsikring»), og kapittel 25 på oversiktsnivå. Lista kommer fra `PENSUMOVERSIKT.md`, avsnitt 5.
+Her står alt som er pensum i TDT4136 H26, men som ikke ble forelest. Det er 46 seksjoner som aldri ble gjennomgått, og de delene av 25 andre seksjoner som bare står i boka. I tillegg kommer kapittel 25 på oversiktsnivå. Lista kommer fra `PENSUMOVERSIKT.md`, avsnitt 5.
 
 Prioritetene betyr:
 - <span class="prio pA">A</span> kan bli regne- eller håndsporingsoppgave, eller er spurt om på eksamen før. Kunn disse.
@@ -3114,42 +3114,6 @@ FC på samme KB gir Ancestor(Elizabeth, Charles) og Ancestor(Charles, William) i
 - Hvilken søkestrategi er backward chaining, og hvor mye minne bruker den? :: Dybde først fra venstre; minnet er lineært i bevisets størrelse.
 - Hvorfor er backward chaining ikke complete? :: Dybde-først-søket kan gå i løkke, f.eks. gir Ancestor(x, y) ∧ Ancestor(y, z) ⇒ Ancestor(x, z) nye Ancestor-delmål uten ende.
 
-## 10.2.3 Objects: Things and stuff
-<!-- prio: C | ep: E17 | forelest: nei | merk: forsikring: Canvas tar den ut, L12 sier «§10.2» uten unntak -->
-
-Noe i verden kan telles, og noe kan ikke det. Du kan si «ett jordsvin», men ikke «ett smør». Logikken må få med seg den forskjellen.
-
-**Kutt-testen**
-
-Del et jordsvin (aardvark) i to, og du har ikke to jordsvin. Del en klump smør i to, og du har to klumper smør. Smør er stuff, jordsvinet er en thing.
-
-Språket skiller det samme: count nouns (aardvark, hole, theorem) og mass nouns (butter, water, energy).
-
-**Smør i logikk**
-
-En konkret klump, Butter₃, er et objekt. Butter er kategorien. Hver del av smør er smør:
-
-> `b ∈ Butter ∧ PartOf(p, b) ⇒ p ∈ Butter`
-
-**Intrinsic og extrinsic**
-
-Intrinsic egenskaper hører til selve stoffet og overlever deling: tetthet, kokepunkt, smak, farge og eierskap. Extrinsic egenskaper gjør det ikke: vekt, lengde og form.
-
-Regelen: en kategori som bare er definert med intrinsic egenskaper, er en substance (mass noun). Har definisjonen minst én extrinsic egenskap, er den en count noun.
-
-| Kategori | Definert med | Stuff? |
-|---|---|---|
-| UnsaltedButter | smør uten salt (intrinsic) | ja |
-| PoundOfButter | smør som veier ett pund (extrinsic) | nei, et halvt pund er ikke et pund |
-
-Stuff og Thing er de mest generelle kategoriene for henholdsvis stoff og objekter.
-
-**Husk:** Stuff tåler deling fordi definisjonen bare bruker intrinsic egenskaper. Én extrinsic egenskap (vekt, form) gjør kategorien til en count noun. Kutt-testen: gir halvdelen mer av det samme? Da er det stuff.
-
-- Hva skiller stuff fra things? :: Deler du stuff (smør), får du mer av samme stuff. Deler du en thing (et jordsvin), får du ikke to av den.
-- Hva er forskjellen på intrinsic og extrinsic egenskaper? :: Intrinsic (tetthet, smak, farge) overlever deling av stoffet. Extrinsic (vekt, lengde, form) gjør det ikke.
-- Er PoundOfButter en kategori av stuff? :: Nei. Definisjonen bruker vekt, som er extrinsic. Et halvt pund smør er ikke et pund smør.
-
 ## 10.3.2 Fluents and objects
 <!-- prio: C | ep: E17 | forelest: nei -->
 
@@ -3549,69 +3513,3 @@ AI-forskere konkurrerer heller i sjakk, Go, StarCraft II og bildegjenkjenning. D
 - Hvorfor er Turing-testen ikke et hovedmål i AI-forskningen? :: Forskere foretrekker konkrete konkurranser som sjakk, Go og bildegjenkjenning. Målet er nyttig vitenskap, ikke å lure dommere.
 <!-- usikker: eksamen 2015 (sant/usant i) spurte om Turing-testen generelt, som ble forelest i 1.1.1, ikke om detaljene som bare står i 28.1.4. -->
 
-## 28.3.5 The future of work
-<!-- prio: C | ep: E21 | forelest: nei | merk: forsikring: Canvas tar den ut, L12 sier «§28.3 (the whole chapter)» -->
-
-Tar AI jobbene våre? Boka svarer at noen jobber forsvinner, men at nye historisk har kommet til. Faren er tempoet og ulikheten.
-
-**Først tap, så kompensasjon**
-
-Når en maskin overtar arbeid, faller sysselsettingen straks. Spørsmålet er om compensation effects tar det igjen: høyere produktivitet gir mer velstand, mer etterspørsel og nye jobber.
-
-Historisk har det gått slik. Vevstoler erstattet vevere på 1810-tallet (luddittene). Keynes kalte jobbtapet på 1930-tallet technological unemployment. Begge ganger kom sysselsettingen tilbake.
-
-**Minibanken**
-
-Minibanker overtok å telle opp kontanter. Det gjorde hver bankfilial billigere å drive, så det ble flere filialer og flere bankansatte totalt. Automatisering fjerner oftere oppgaver enn hele yrker.
-
-**Tempoet**
-
-Landbruket gikk fra over 40 % til 2 % av den amerikanske arbeidsstyrken fra 1900 til 2000. Det tok 100 år, på tvers av generasjoner. Med AI kan én arbeider måtte omskolere seg flere ganger i ett arbeidsliv.
-
-**Ulikhet: winner-take-all**
-
-| 10 % bedre enn konkurrenten | Hvorfor | Gevinst |
-|---|---|---|
-| Bonden Ali mot Bo | jorda og transporten setter en grense | om lag 10 % mer inntekt |
-| Apputvikleren Cary mot Dana | en app kopieres nesten gratis | kanskje 99 % av markedet |
-
-**Jobben deles opp**
-
-En jobb gir produksjon, inntekt og mening. Med automatisering kan de tre skilles. Inntekten kan da komme fra ordninger som universal basic income.
-
-**Husk:** Automatisering fjerner oftest oppgaver, ikke hele yrker, og compensation effects har historisk gitt nye jobber. Faren med AI er tempoet og økt ulikhet.
-
-- Hva er compensation effects? :: Det som øker sysselsettingen etter automatisering: høyere produktivitet gir mer velstand, mer etterspørsel og nye jobber.
-- Hva viser minibank-eksempelet? :: Minibanker gjorde filialer billigere, så det ble flere filialer og flere bankansatte. Automatisering fjerner oftere oppgaver enn hele jobber.
-- Hvorfor kan AI-omstillingen bli tyngre enn landbrukets? :: Landbruket krympet fra over 40 % til 2 % over 100 år, på tvers av generasjoner. AI kan endre yrker flere ganger i ett arbeidsliv.
-
-## 28.3.6 Robot rights
-<!-- prio: C | ep: E21 | forelest: nei | merk: forsikring: Canvas tar den ut, L12 sier «§28.3 (the whole chapter)» -->
-
-Bør en robot ha rettigheter? Boka sier at svaret henger på ett spørsmål: kan roboten oppleve noe?
-
-**Bevissthet avgjør**
-
-Spørsmålet henger på bevissthet og qualia (28.2), altså om det føles som noe å være roboten. Uten det er det få som mener at roboter fortjener rettigheter.
-
-Kan roboter føle smerte, frykte døden eller regnes som personer, kan du argumentere for rettigheter. Da ligner det kampen undertrykte grupper har ført for sine rettigheter.
-
-I virkeligheten ga Saudi-Arabia æresborgerskap til Sophia, en menneskelignende dukke med forhåndsprogrammerte replikker.
-
-**Nye problemer hvis de får rettigheter**
-
-1. Slaveri: er det slaveri å omprogrammere en robot?
-2. Stemmerett: en rik person kan kjøpe tusenvis av roboter og programmere dem til å stemme. Det bryter med «one person, one vote».
-
-**Davis: unngå hele dilemmaet**
-
-Ernie Davis vil aldri bygge roboter som kan regnes som bevisste. Roboter er verktøy. Får de personstatus, slipper eieren ansvar: «bilen krasjet av seg selv».
-
-Hybrider av menneske og maskin kan likevel viske ut grensen.
-
-**Husk:** Robotrettigheter står og faller på bevissthet og qualia. Davis vil derfor aldri bygge roboter som kan være bevisste.
-
-- Hva avgjør om roboter bør ha rettigheter, ifølge boka? :: Om de har bevissthet og qualia, for eksempel kan føle smerte. Uten det mener få at de fortjener rettigheter.
-- Hva foreslår Ernie Davis om robotbevissthet? :: Aldri bygge roboter som kan regnes som bevisste. Roboter er verktøy, og personstatus ville latt eierne slippe ansvar.
-- Hvilket demokratisk problem gir stemmerett for roboter? :: En rik person kan kjøpe og programmere tusenvis av roboter som stemmer. Det bryter med «one person, one vote».
-<!-- avvik: PENSUMOVERSIKT avsnitt 6 regner roboten Sofia (L1) som stoff boka ikke har, men 28.3.6 nevner Sophia og æresborgerskapet i Saudi-Arabia. -->
