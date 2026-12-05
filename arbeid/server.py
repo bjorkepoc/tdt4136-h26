@@ -8,11 +8,15 @@
 - «Rett denne» legger oppgaven i arbeid/svar/ko.jsonl. Tilbakemeldingen skrives til
   arbeid/svar/tilbakemelding.json ({"e05": {"0": {"tekst": …, "tid": …}}}) og vises under oppgaven.
   AlgDat-delen (id-er som begynner på «ad») bruker ko-algdat.jsonl og tilbakemelding-algdat.json.
+- «Retter: auto» på siden sender {"retter": "auto"} med: da kjører serveren kommandoen i arbeid/svar/retter.json
+  ({"cmd": [...]}, prompten på stdin, svaret i fila etter -o) for hver forespørsel og skriver svaret selv.
 Lytter bare på 127.0.0.1."""
 import base64
 import json
 import os
 import re
+import subprocess
+import tempfile
 import threading
 import time
 from functools import partial
@@ -28,6 +32,17 @@ ROT = A.parent
 LOV = (ROT / "arbeid", ROT / "materiale")  # bare det siden bruker, ikke resten av prosjektet
 AD = A / "algdat"  # AlgDat (TDT4120): symlenke til det prosjektet; siden bruker nettside/ og materiale/ der
 LAAS = threading.Lock()
+AUTO = threading.Semaphore(2)  # ponytail: høyst to automatiske rettinger samtidig; øk om mange venter
+PROMPT = """Du svarer på én forespørsel fra nettsiden i TDT4136-prosjektet (arbeid/nettside.html). Følg reglene i AGENTS.md
+for «Rett denne», «Spør», leksikonet, notatene og puggekortene: poeng per deloppgave først («Score: x / y»), så hele oppgaven,
+svaret, riktig svar og sporingen for hver feil, og siter løsningsforslaget ordrett når du viser til det. Finn oppgaven og
+fasiten selv: oppgavene ligger i arbeid/nettside-*/ (eid lN = arbeid/nettside-forelesninger/lN.md, oppgave j fra 0),
+løsningsforslagene i materiale/Files/Previous exams/ og arbeid/videoer/_kilder/eksamener/. Bildene som følger med, er papirsvar.
+Du retter bare denne ene: ikke vent på køen, ikke endre filer og ikke bygg siden. Svar på norsk med engelske fagbegreper.
+Den siste meldingen din er teksten som vises på siden, uten innledning.
+
+Forespørselen:
+"""
 
 
 def tf(a, k):
@@ -73,6 +88,36 @@ def skriv_svar(ut):
     tmp = SV / "svar.json.tmp"
     tmp.write_text(json.dumps(ut, ensure_ascii=False, indent=1))
     tmp.replace(SV / "svar.json")
+
+
+def skriv_fb(b, tekst):
+    """Svaret havner der siden ser etter det: leks/notat/pugg har egne nøkler, ellers {eid: {j: …}}."""
+    sti = (["leks", b["leks"]] if "leks" in b else ["notat", b["notat"], b.get("k", "")] if "notat" in b
+           else ["pugg", b["pugg"]] if "pugg" in b else [b.get("eid", ""), b.get("j", "")])
+    *sti, siste = [str(k) for k in sti]
+    with LAAS:
+        f = SV / "tilbakemelding.json"
+        alle = json.loads(f.read_text()) if f.exists() else {}
+        d = alle
+        for k in sti:
+            d = d.setdefault(k, {})
+        d[siste] = {"tekst": tekst, "tid": time.strftime("%Y-%m-%d %H:%M:%S")}
+        (SV / "tilbakemelding.tmp").write_text(json.dumps(alle, ensure_ascii=False, indent=1))
+        (SV / "tilbakemelding.tmp").replace(f)
+
+
+def auto_rett(b):
+    bilder = [str(A / x) for x in str((b.get("svar") or {}).get("Papir", "")).split("\n") if x.strip()]
+    with AUTO, tempfile.TemporaryDirectory() as d:
+        ut = Path(d) / "svar.md"
+        cmd = [*json.loads((SV / "retter.json").read_text())["cmd"], *(["-i", *bilder] if bilder else []), "-o", str(ut), "-"]
+        try:
+            r = subprocess.run(cmd, input=PROMPT + json.dumps(b, ensure_ascii=False), capture_output=True, text=True, cwd=ROT, timeout=1800)
+            tekst = ut.read_text().strip() if ut.exists() else ""
+            feil = f"kode {r.returncode}: {r.stderr.strip()[-300:]}"
+        except (OSError, subprocess.TimeoutExpired) as e:
+            tekst, feil = "", str(e)[:300]
+    skriv_fb(b, tekst or f"Den automatiske retteren ga ikke noe svar ({feil}). Send på nytt, eller bytt til «Retter: kø».")
 
 
 class H(SimpleHTTPRequestHandler):
@@ -185,6 +230,11 @@ class H(SimpleHTTPRequestHandler):
                     skriv_svar(ut)
             else:
                 body["sendt"] = time.strftime("%Y-%m-%d %H:%M:%S")
+                if body.get("retter") == "auto" and (SV / "retter.json").exists():
+                    with open(SV / "levert.jsonl", "a") as f:
+                        f.write(json.dumps(body, ensure_ascii=False) + "\n")
+                    threading.Thread(target=auto_rett, args=(body,), daemon=True).start()
+                    return self.svar(ut)
                 ko = "ko-algdat.jsonl" if str(body.get("eid", "")).startswith("ad") else "ko.jsonl"  # AlgDat rettes av en egen økt
                 with open(SV / ko, "a") as f:
                     f.write(json.dumps(body, ensure_ascii=False) + "\n")
